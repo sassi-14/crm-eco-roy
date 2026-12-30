@@ -50,3 +50,8 @@ Pour le serveur : colle le nouveau `Code.gs`, puis Déployer → Gérer les dép
 
 ## Barèmes
 Plafonds MaPrimeRénov' 2026 (Anah, janvier 2026) et aide PAC air/eau par geste (bleu 5 000 €, jaune 4 000 €, violet 3 000 €) dans `index.html` (`PLAFONDS`, `AIDE_MPR_PAC`) et `Code.gs` (`PLAFONDS`). À mettre à jour quand l'Anah publie les nouveaux barèmes.
+
+## Dossier `v2/` : le nouveau CRM (30/12/2026)
+
+`v2/` contient l'écran du nouveau CRM d'Eco Roy, servi à l'adresse provisoire `…/crm-eco-roy/v2/`. C'est le même moteur que le CRM de GES : `index.html` et `sw.js` ne se modifient pas ici, ils viennent du dépôt de l'écran commun. Seuls `societe.js` (nom, logo, adresse du serveur), `manifest.webmanifest` et les icônes sont propres à Eco Roy.
+L'ancien CRM (à la racine de ce dépôt) continue de tourner tel quel. Les données du nouveau sont dans le tableur « CRM ECO ROY (nouveau) – données » du compte Google de la société, jamais ici.

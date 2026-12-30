@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.tile.openstreetmap.org https://cdnjs.cloudflare.com; connect-src https://script.google.com https://script.googleusercontent.com https://api-adresse.data.gouv.fr; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<title>CRM</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="CRM">
+<meta name="theme-color" content="#0c2235">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--nuit:#0c2235;--navy:#123A5A;--orange:#F39A2B;--vert:#5BAA46;--froid:#3b82c4;--fond:#f3f6f9;--carte:#fff;--trait:#e2e8ef;
+--txt:#14263a;--doux:#5d6d7e;--rouge:#c8382f;--bleu:#2563eb;--jaune:#c98a00;--violet:#7c3aed;--rose:#db2777;--r:18px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--fond);color:var(--txt);font:16px/1.5 "Nunito Sans",system-ui,sans-serif}
+h1,h2,h3,.num,.logo{font-family:Montserrat,system-ui,sans-serif}
+h1{font-size:26px;margin:0 0 4px;font-weight:800}
+h2{font-size:18px;margin:0 0 12px;font-weight:700}
+h3{font-size:15px;margin:0 0 8px;font-weight:700}
+p{margin:0 0 10px}
+a{color:var(--navy)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;padding:11px 18px;background:var(--navy);color:#fff;font-weight:700;transition:transform .08s}
+button:active{transform:scale(.97)}
+button.go{background:var(--orange);color:#14263a}
+button.vert{background:var(--vert)}
+button.sec{background:#fff;color:var(--navy);border:2px solid var(--trait)}
+button.lien{background:none;color:var(--navy);padding:6px 8px;text-decoration:underline}
+button.danger{background:#fff;color:var(--rouge);border:2px solid #f3cdca}
+button.gros{padding:15px 22px;font-size:17px;border-radius:14px}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+input,select,textarea{width:100%;padding:11px 13px;border:2px solid var(--trait);border-radius:12px;background:#fff}
+input:focus,select:focus,textarea:focus{border-color:var(--froid);outline:none}
+label{display:block;font-size:14px;font-weight:700;color:var(--doux);margin:12px 0 5px}
+.hide{display:none!important}
+.mut{color:var(--doux);font-size:14px}
+.ligne{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.entre{justify-content:space-between}
+.grille{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.carte{background:var(--carte);border-radius:var(--r);padding:20px;border:1px solid var(--trait)}
+.erreur{color:var(--rouge);font-weight:600;margin-top:10px;min-height:1px}
+
+/* Structure */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.cote{background:var(--nuit);color:#cfdbe7;padding:22px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.logo{font-weight:800;font-size:22px;color:#fff;padding:0 10px 18px}
+.logo b{color:var(--orange)}
+.nav{display:flex;flex-direction:column;gap:4px;flex:1}
+.nav button{display:flex;align-items:center;gap:12px;background:transparent;color:#cfdbe7;text-align:left;padding:11px 12px;font-weight:600;border-radius:12px}
+.nav button svg{width:21px;height:21px;flex:none}
+.nav button.on{background:rgba(255,255,255,.1);color:#fff}
+.nav button.on svg{color:var(--orange)}
+.nav .badge{margin-left:auto;background:var(--orange);color:#14263a;border-radius:99px;font-size:12px;padding:0 8px;font-weight:800}
+.moi{display:flex;align-items:center;gap:10px;padding:12px 8px;border-top:1px solid rgba(255,255,255,.1)}
+.moi .mut{color:#9fb2c5;font-size:13px}
+.moi a{color:#cfdbe7;font-size:13px}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-family:Montserrat,system-ui,sans-serif;color:#14263a;flex:none}
+main{padding:28px 32px 90px;max-width:1900px;width:100%;min-width:0}
+.tete{margin-bottom:22px}
+@media(max-width:820px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ .cote{position:fixed;bottom:0;top:auto;left:0;right:0;height:auto;flex-direction:row;padding:6px;z-index:15;border-radius:18px 18px 0 0}
+ .cote .logo,.cote .moi{display:none}
+ .nav{flex-direction:row;overflow-x:auto;gap:2px}
+ .nav button{flex-direction:column;gap:2px;font-size:11px;padding:7px 9px;min-width:64px;text-align:center}
+ .nav .badge{position:absolute;margin:0;transform:translate(14px,-4px);font-size:10px}
+ main{padding:18px 14px 100px}
+ .g2,.g3{grid-template-columns:1fr}
+ h1{font-size:22px}
+ .mobile-moi{display:flex!important}
+}
+.mobile-moi{display:none}
+
+/* Pastilles */
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;background:#eef2f6;white-space:nowrap}
+.pill i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.c-bleu{background:#e3ecff;color:var(--bleu)}.c-jaune{background:#fff1cc;color:#8a6100}.c-violet{background:#efe6ff;color:var(--violet)}.c-rose{background:#ffe3ef;color:var(--rose)}
+.p-rouge{background:#fde4e2;color:var(--rouge)}.p-vert{background:#e3f3dd;color:#2f7a22}.p-orange{background:#fff0dc;color:#9a5a00}
+
+/* Thermomètre des poses */
+.thermo{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
+.tube{position:relative;width:46px;height:210px;border-radius:24px;background:#eaf0f6;overflow:hidden;border:3px solid #fff;box-shadow:0 0 0 2px var(--trait)}
+.tube i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(to top,var(--froid),#8fb3d9 35%,var(--orange));border-radius:20px;transition:height 1.1s cubic-bezier(.2,.8,.2,1)}
+.tube .graduation{position:absolute;left:0;right:0;height:2px;background:rgba(255,255,255,.9)}
+.thermo .num{font-size:56px;font-weight:800;line-height:1}
+.thermo .num small{font-size:22px;color:var(--doux);font-weight:700}
+.chaleur{font-weight:700;margin-top:6px}
+
+/* Indicateurs */
+.kpi{background:#fff;border-radius:var(--r);padding:18px;border:1px solid var(--trait);cursor:default}
+.kpi.clic{cursor:pointer}
+.kpi.clic:hover{border-color:var(--froid)}
+.kpi .num{font-size:34px;font-weight:800;line-height:1.1}
+.kpi .l{color:var(--doux);font-weight:600}
+.afaire{display:flex;flex-direction:column;gap:10px}
+.afaire button{display:flex;align-items:center;gap:14px;background:#fff;color:var(--txt);border:2px solid var(--trait);text-align:left;padding:13px 15px;font-weight:600}
+.afaire button:hover{border-color:var(--orange)}
+.afaire .n{font-family:Montserrat,system-ui,sans-serif;font-weight:800;font-size:22px;min-width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#fff0dc;color:#9a5a00}
+.afaire .n.ok{background:#e3f3dd;color:#2f7a22}
+
+/* Parcours (entonnoir) */
+.parcours{display:flex;flex-direction:column;gap:7px}
+.parcours button{display:grid;grid-template-columns:170px 1fr 40px;gap:12px;align-items:center;background:none;color:var(--txt);padding:3px 0;font-weight:600;text-align:left}
+.parcours .bar{height:24px;border-radius:8px;background:#eef2f6;overflow:hidden}
+.parcours .bar i{display:block;height:100%;border-radius:8px;min-width:4px}
+.parcours .v{font-family:Montserrat,system-ui,sans-serif;font-weight:800;text-align:right}
+@media(max-width:820px){.parcours button{grid-template-columns:120px 1fr 32px;font-size:14px}}
+
+/* Classement */
+.podium{display:flex;flex-direction:column;gap:8px}
+.place{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:#f7f9fb}
+.place .med{font-size:24px;text-align:center}
+.place .num{font-weight:800}
+
+/* Tableau des dossiers */
+.outils{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.outils input{max-width:300px}
+.outils select{width:auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:#fff;color:var(--txt);border:2px solid var(--trait);padding:7px 13px;border-radius:99px;font-weight:700;font-size:14px}
+.chip.on{border-color:var(--navy);background:var(--navy);color:#fff}
+.bascule{display:inline-flex;background:#e6ecf2;border-radius:12px;padding:3px}
+.bascule button{background:none;color:var(--doux);padding:7px 14px;border-radius:10px}
+.bascule button.on{background:#fff;color:var(--txt);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.kanban{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;align-items:start}
+.col{min-width:0;background:#e9eef3;border-radius:var(--r);padding:12px}.col.vide h3{margin:0;opacity:.6}
+.col h3{display:flex;align-items:center;gap:8px;margin:2px 4px 10px;font-size:14px}
+.col h3 .pt{width:11px;height:11px;border-radius:50%}
+.col h3 .c{margin-left:auto;font-family:Montserrat,system-ui,sans-serif;background:#fff;border-radius:99px;padding:0 9px;font-size:13px}
+.fiche{display:block;width:100%;text-align:left;background:#fff;color:var(--txt);border:2px solid transparent;border-radius:14px;padding:12px 13px;margin-bottom:9px;font-weight:400;box-shadow:0 1px 2px rgba(12,34,53,.06)}
+.fiche:hover{border-color:var(--orange)}
+.fiche b{display:block;font-size:15px}
+.fiche .mut{font-size:13px}
+.fiche .bas{display:flex;align-items:center;gap:8px;margin-top:8px}
+.mini{flex:1;height:6px;border-radius:99px;background:#eef2f6;overflow:hidden}
+.mini i{display:block;height:100%;background:var(--vert)}
+.liste{display:flex;flex-direction:column;gap:8px}
+.liste .fiche{display:grid;grid-template-columns:1.4fr 1fr auto auto;gap:14px;align-items:center;margin:0}
+@media(max-width:820px){.liste .fiche{grid-template-columns:1fr auto}.liste .fiche .opt{display:none}}
+.vide{padding:30px;text-align:center;color:var(--doux)}
+
+/* Fiche dossier */
+.panneau{position:fixed;inset:0;background:rgba(12,34,53,.5);display:flex;justify-content:flex-end;z-index:20}
+.panneau>div{background:var(--fond);width:min(860px,100%);height:100%;overflow:auto;padding:24px 26px 60px}
+@media(max-width:820px){.panneau>div{padding:16px 14px 80px}}
+.etapes{display:flex;gap:4px;margin:16px 0 6px}
+.etapes span{flex:1;height:10px;border-radius:99px;background:#dfe6ed}
+.etapes span.fait{background:var(--vert)}
+.etapes span.ici{background:var(--orange);box-shadow:0 0 0 3px #ffe2bd}
+.suivante{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+details.sec{background:#fff;border:1px solid var(--trait);border-radius:var(--r);padding:4px 18px;margin-top:14px}
+details.sec summary{cursor:pointer;font-family:Montserrat,system-ui,sans-serif;font-weight:700;padding:13px 0;list-style:none;display:flex;align-items:center;gap:8px}
+details.sec summary::-webkit-details-marker{display:none}
+details.sec summary:after{content:"＋";margin-left:auto;color:var(--doux)}
+details.sec[open] summary:after{content:"－"}
+details.sec>div{padding-bottom:16px}
+.piece{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #eef2f6}
+.piece:last-child{border:0}
+.piece button,.piece .pill{padding:7px 12px;font-size:14px;border-radius:10px}
+.mobile-moi button{padding:7px 11px;font-size:13px}
+.coche{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:15px;background:#eef2f6;color:var(--doux)}
+.coche.validée{background:var(--vert);color:#fff}
+.coche.envoyée{background:#fff0dc;color:#9a5a00}
+.coche.refusée{background:#fde4e2;color:var(--rouge)}
+.alerte{border-radius:14px;background:#fff6ea;border:2px solid #ffe1b8;padding:12px 14px;margin:10px 0;font-weight:600}
+.alerte.rouge{background:#fdeeed;border-color:#f6cbc7}
+.apercu>div{background:#fff}@media print{body>*:not(.apercu){display:none!important}.apercu{position:static;display:block;background:#fff;padding:0}.apercu>div{max-width:none!important;max-height:none;overflow:visible;border-radius:0}.apercu .noprint{display:none!important}}
+.blocage{background:#fdeeed;color:var(--rouge);padding:10px 12px;border-radius:12px;font-weight:600}
+table{width:100%;border-collapse:collapse}
+td,th{padding:9px 8px;border-bottom:1px solid #eef2f6;text-align:left;font-size:14px;vertical-align:top}
+th{color:var(--doux);font-size:13px}
+
+/* Télépros */
+.appel{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:#fff;border:1px solid var(--trait);border-radius:var(--r);padding:16px}
+.appel.bloque{opacity:.65}
+.tel{display:inline-flex;align-items:center;gap:8px;background:var(--vert);color:#fff;text-decoration:none;font-weight:800;padding:12px 18px;border-radius:14px}
+
+/* Régies : niveau */
+.niveau{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+.medaille{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;font-size:46px;background:#fff0dc;box-shadow:inset 0 0 0 5px #ffe1b8}
+.paliers{display:flex;gap:6px;margin-top:12px}
+.paliers span{flex:1;height:14px;border-radius:99px;background:#eef2f6;position:relative;overflow:hidden}
+.paliers span i{position:absolute;inset:0;background:linear-gradient(90deg,var(--froid),var(--orange));transform-origin:left}
+
+/* Comptes */
+.personnes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.personne{background:#fff;border:1px solid var(--trait);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:10px}
+
+/* Écrans d'accueil */
+.accueil{min-height:100vh;display:grid;place-items:center;background:var(--nuit);padding:18px;
+ background-image:radial-gradient(circle at 85% 10%,rgba(243,154,43,.25),transparent 40%),radial-gradient(circle at 10% 90%,rgba(59,130,196,.3),transparent 45%)}
+.accueil>div{background:#fff;border-radius:24px;padding:32px;width:min(440px,100%)}
+.accueil .logo{color:var(--nuit);padding:0;margin-bottom:18px}
+.accueil h1{font-size:28px}
+.regles{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.regles span{font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;background:#eef2f6;color:var(--doux)}
+.regles span.ok{background:#e3f3dd;color:#2f7a22}
+
+/* Fenêtres */
+.modal{position:fixed;inset:0;background:rgba(12,34,53,.55);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}
+.modal>div{background:#fff;border-radius:22px;max-width:520px;width:100%;padding:26px;max-height:90vh;overflow:auto}
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--nuit);color:#fff;padding:12px 20px;border-radius:14px;z-index:40;font-weight:700}
+.lienbox{display:flex;gap:8px;margin:12px 0}
+.lienbox input{font-size:13px}
+
+/* Confettis à chaque pose */
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.confetti i{position:absolute;top:-12px;width:10px;height:14px;border-radius:2px;animation:tombe 1.6s ease-in forwards}
+@keyframes tombe{to{transform:translateY(105vh) rotate(540deg);opacity:.9}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.confetti{display:none}}
+.profil{min-height:44px;display:flex;align-items:center;gap:8px}.profil .pill{font-size:15px;padding:8px 14px}
+.jour .kpi .num{font-size:30px}.barre{height:10px;background:#e9eef3;border-radius:99px;overflow:hidden}.barre i{display:block;height:100%;background:linear-gradient(90deg,var(--orange),var(--vert));border-radius:99px;transition:width .4s}
+.appelant{margin-top:16px;border:2px solid var(--navy)}.nomc{font:800 26px Montserrat,sans-serif;color:var(--navy)}.notesc{margin-top:8px;background:#f6f8fb;border-radius:10px;padding:8px 10px;font-size:14px;max-width:560px}
+.numc{display:flex;flex-direction:column;gap:6px;align-items:flex-end}.tel.gros{font-size:20px;padding:12px 18px}.sec.petit{padding:5px 10px;font-size:13px}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:16px}.res .r{display:flex;align-items:center;gap:8px;justify-content:flex-start;padding:14px;border-radius:12px;border:2px solid var(--trait);background:#fff;font-weight:700;font-size:15px;color:var(--txt);min-height:52px}
+.res .r:hover:not(:disabled){border-color:var(--navy)}.res .r.ok{border-color:var(--vert);color:#2f7a22;background:#f1f9ee}.res .r.fin{color:#9b2c2c}.res .r:disabled{opacity:.45}
+.res kbd{font:700 12px ui-monospace,monospace;background:#eef2f6;border-radius:6px;padding:2px 6px;color:var(--navy)}.script{margin-top:14px}.script summary{cursor:pointer;font-weight:700;color:var(--navy)}.script ol{margin:8px 0 0;padding-left:20px;line-height:1.6}
+.suivants{display:flex;flex-wrap:wrap;gap:8px}.suivants span{background:#eef2f6;border-radius:99px;padding:5px 11px;font-size:13px}.bloc-hors{margin-top:14px;background:#fff6e8;border-color:#f3d19a;font-weight:600}
+.toast .lien{background:none;border:0;color:var(--orange);font-weight:800;margin-left:10px;cursor:pointer;text-decoration:underline}.chip.on{border-color:var(--orange);background:#fff6e8}
+@media (max-width:640px){.jour .grille.g3{grid-template-columns:repeat(3,1fr)!important;gap:8px}.jour .kpi{padding:10px}.jour .kpi .num{font-size:22px}.jour .kpi .l{font-size:12px}.res .r{text-align:left;font-size:14px;padding:10px}.raccourcis{display:none}.numc{align-items:stretch;width:100%;margin-top:10px}.appelant .ligne.entre{flex-direction:column}.res{grid-template-columns:1fr 1fr}.nomc{font-size:22px}}
+#carte{isolation:isolate}/* garde les calques de Leaflet (z-index jusqu'à 1000) sous les fenêtres et le menu */
+.planning .aplan{display:flex;flex-direction:column;gap:6px;max-height:380px;overflow:auto}.ligne-pl{text-align:left;color:var(--txt);background:#f6f8fb;border:1px solid var(--trait);border-radius:10px;padding:8px 10px;font-weight:400}
+.semaine td{vertical-align:top;min-width:110px}.semaine .pose{display:block;width:100%;text-align:left;color:var(--txt);background:#fff;border:1px solid var(--trait);border-left:4px solid;border-radius:8px;padding:6px 8px;margin-bottom:6px;font-size:13px;font-weight:700}
+.pt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}tr.retard td{background:#fff5f5}.p-rouge{background:#ffe3e3;color:#c92a2a}
+.lien{background:none;border:0;padding:0;color:var(--navy);font-weight:700;text-decoration:underline;cursor:pointer}.chantier .numc{gap:8px}
+.vignettes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:8px 0 14px}.vignettes figure{margin:0;font-size:12px}.vignette{display:grid;place-items:center;width:100%;aspect-ratio:4/3;padding:0;overflow:hidden;background:#f6f8fb;border:1px solid var(--trait);border-radius:10px;color:var(--doux);font-size:13px}.vignette img{width:100%;height:100%;object-fit:cover}.vignettes figcaption{margin-top:5px;line-height:1.45}
+.photos-chantier{margin-top:12px}.photos-chantier summary{cursor:pointer}.postes{display:flex;flex-direction:column;gap:6px}
+.photo-poste{display:flex;align-items:center;gap:10px;margin:0;padding:10px 12px;border:2px solid var(--trait);border-radius:12px;background:#fff;cursor:pointer;font-weight:600;font-size:15px}
+.photo-poste .coche{width:26px;text-align:center;font-size:18px}.photo-poste.fait{border-color:var(--vert);background:#f1f9ee}.photo-poste.fait .coche{color:#2f7a22;font-weight:800}.photo-poste.off{cursor:default;opacity:.8}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="societe.js"></script>
+<script>
+/* Le CRM ne doit jamais s'afficher dans le cadre d'un autre site (piège au clic). */
+if(window.top!==window.self){document.documentElement.style.display='none';try{window.top.location=window.location.href}catch(e){}}
+/* Ce qui change d'une société à l'autre est dans societe.js : nom court, logo, adresse du serveur. Sans lui, l'écran ne démarre pas. */
+const SOC=(o=>{o=o&&typeof o==='object'?o:{};const t=v=>typeof v==='string'?v.trim():'';
+  return {cle:t(o.cle),court:t(o.court),logo:(Array.isArray(o.logo)?o.logo:[]).slice(0,3).map(x=>typeof x==='string'?x:''),serveur:t(o.serveur)}})(window.SOCIETE);
+const SOC_OK=/^[a-z][a-z0-9]{1,19}$/.test(SOC.cle)&&SOC.court.length>0&&SOC.court.length<=30&&/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,200}\/exec$/.test(SOC.serveur);
+const CLE=SOC.cle;                                   // début du nom de ce que le navigateur garde pour cette société
+const ICI=location.host||'ce site';                  // l'adresse où l'écran est servi, pour les messages
+const ADRESSE=(location.origin+location.pathname).replace(/index\.html$/,'').replace(/\/+$/,'');
+if(SOC_OK){document.title='CRM '+SOC.court;const mt=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(mt)mt.content='CRM '+SOC.court}
+const S={token:null,data:null,vue:null,filtre:{},affichage:null};
+try{S.token=sessionStorage.getItem(CLE+'_t')||localStorage.getItem(CLE+'_tp')}catch(e){}
+const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=n=>(Number(n)||0).toLocaleString('fr-FR')+' €';
+const prenom=n=>String(n||'').trim().split(' ')[0];
+const LOGO=(SOC.logo.join('').trim()?esc(SOC.logo[0])+'<b>'+esc(SOC.logo[1]||'')+'</b>'+esc(SOC.logo[2]||''):esc(SOC.court))+' · CRM';
+const API_URL=SOC.serveur;
+async function api(fn,...args){let rep;
+  try{const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args}),credentials:'omit',redirect:'follow',cache:'no-store'});rep=await r.json()}
+  catch(e){const x=new Error('Connexion au serveur impossible. Vérifie ta connexion internet et réessaie.');x.reseau=true;throw x}
+  if(rep.ok)return rep.r;
+  if(String(rep.e).includes('SESSION')){deco(true);throw new Error('Session expirée, reconnecte-toi.')}
+  throw new Error(rep.e)}
+function toast(t){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}
+function setToken(t){S.token=t;try{t?sessionStorage.setItem(CLE+'_t',t):(sessionStorage.removeItem(CLE+'_t'),localStorage.removeItem(CLE+'_tp'))}catch(e){}}
+const COUL={bleu:'#2563eb',jaune:'#d9a300',violet:'#7c3aed',rose:'#db2777'};
+const IDF=['75','77','78','91','92','93','94','95'];
+function profil(cp,nb,rfr){const P=S.data.reglages.plafonds;nb=Number(nb);rfr=Number(String(rfr).replace(/[^\d]/g,''));if(!P||!nb||!rfr)return'';
+  const t=P[IDF.includes(String(cp).slice(0,2))?'idf':'horsIdf'],pl=x=>nb<=5?x[nb-1]:x[4]+(nb-5)*x[5];
+  return rfr<=pl(t.bleu)?'bleu':rfr<=pl(t.jaune)?'jaune':rfr<=pl(t.violet)?'violet':'rose'}
+function pill(c){return c?`<span class="pill c-${esc(c)}"><i style="background:${COUL[c]||'#999'}"></i>${esc(c)}</span>`:''}
+const AVC=['#F39A2B','#8fc27f','#8fb3d9','#f3b5cf','#c9b6f5','#ffd166'];
+function avatar(n){const s=String(n||'?');let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))%997;
+  return `<span class="av" style="background:${AVC[h%AVC.length]}">${esc(s.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase())}</span>`}
+function confettis(){const d=document.createElement('div');d.className='confetti';const c=['#F39A2B','#5BAA46','#3b82c4','#ffd166','#db2777'];
+  for(let i=0;i<70;i++){const x=document.createElement('i');x.style.left=Math.random()*100+'%';x.style.background=c[i%c.length];x.style.animationDelay=Math.random()*.5+'s';x.style.animationDuration=(1.2+Math.random())+'s';d.appendChild(x)}
+  document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+
+/* Icônes */
+const IC={
+ catalogue:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/>',
+ planning:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ camion:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/>',
+ accueil:'<path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>',
+ dossiers:'<path d="M3 6a2 2 0 012-2h4l2 2h8a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/>',
+ appel:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',
+ regies:'<path d="M4 21V8l8-5 8 5v13M9 21v-6h6v6"/>',
+ euro:'<path d="M17 6a7 7 0 100 12M4 10h10M4 14h10"/>',
+ comptes:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 7M18 14a6 6 0 013.5 6"/>',
+ journal:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ reglages:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'};
+const ico=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+
+/* Couleur de chaque étape : du froid (nouveau) au chaud (posée), vert après la pose */
+function couleurEtape(e){const E=S.data.reglages.etapes,iP=E.indexOf(S.data.reglages.etapePose),i=E.indexOf(e);
+  if(/perdu|refus/i.test(e))return '#9aa8b6';if(i>=iP)return '#5BAA46';
+  const t=iP>0?i/iP:0,a=[59,130,196],b=[243,154,43];return `rgb(${a.map((v,k)=>Math.round(v+(b[k]-v)*t)).join(',')})`}
+const etapesActives=()=>S.data.reglages.etapes.filter(e=>!/perdu|refus/i.test(e));
+function avancement(d){const E=etapesActives(),i=E.indexOf(d.etape);return i<0?0:Math.round(i/(E.length-1)*100)}
+function piecesInfo(d){let P={};try{P=JSON.parse(d.pieces||'{}')}catch(e){}const G=S.data.reglages.pieces;const v=G.filter(p=>P[p.id]&&P[p.id].statut==='validée').length;return {v,t:G.length,P}}
+
+/* ---------- Démarrage, connexion, invitation ---------- */
+function parametres(){const p={};new URLSearchParams(location.search).forEach((v,k)=>p[k]=v);return Promise.resolve(p)}
+if(SOC_OK&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+async function demarrer(){
+  await rafraichirFile();
+  const p=await parametres();
+  if(p.invite){return ecranInvitation(p.invite)}
+  if(S.token){try{await recharger();return}catch(e){if(e.reseau&&cachePoseur()){appliquerFile(cachePoseur());S.horsLigne=true;dessiner();return}setToken(null)}}
+  const e=await api('etatInstallation');
+  e.premierCompte?ecranPremier():ecranConnexion();
+}
+function cadre(contenu){return `<div class="accueil"><div><div class="logo">${LOGO}</div>${contenu}</div></div>`}
+function ecranConnexion(msg){
+  $('#app').innerHTML=cadre(`<h1>Content de te revoir</h1><p class="mut">Connecte-toi avec ton adresse mail.</p>
+  <form id="f"><label for="em">Adresse mail</label><input id="em" type="email" autocomplete="username" required>
+  <label for="mp">Mot de passe</label><input id="mp" type="password" autocomplete="current-password" required>
+  <button class="go gros" style="width:100%;margin-top:18px">Se connecter</button>
+  <div class="erreur" id="er" role="alert">${esc(msg||'')}</div>
+  <p class="mut" style="margin-top:14px">Mot de passe oublié ou pas encore de compte ? Demande un lien d'invitation à la direction.</p></form>`);
+  $('#em').focus();
+  $('#f').onsubmit=async ev=>{ev.preventDefault();$('#er').textContent='';const b=ev.submitter;b.disabled=true;b.textContent='Connexion…';
+    try{const r=await api('connexion',$('#em').value,$('#mp').value);setToken(r.token);await recharger()}catch(e){$('#er').textContent=e.message;b.disabled=false;b.textContent='Se connecter'}};
+}
+function reglesMdp(id){const v=$('#'+id).value;const r=[[v.length>=10,'10 caractères'],[/[A-Za-zÀ-ÿ]/.test(v),'des lettres'],[/[0-9]/.test(v),'des chiffres']];
+  return r.map(([ok,t])=>`<span class="${ok?'ok':''}">${ok?'✓ ':''}${t}</span>`).join('')}
+function brancherRegles(id,cible){const f=()=>$('#'+cible).innerHTML=reglesMdp(id);$('#'+id).addEventListener('input',f);f()}
+async function ecranInvitation(inv){
+  $('#app').innerHTML=cadre('<p class="mut">Vérification du lien…</p>');
+  let info;try{info=await api('infoInvitation',inv)}catch(e){
+    $('#app').innerHTML=cadre(`<h1>Lien expiré</h1><p>${esc(e.message)}</p><button class="sec" id="ret">Aller à la connexion</button>`);$('#ret').onclick=()=>ecranConnexion();return}
+  $('#app').innerHTML=cadre(`<h1>Bienvenue ${esc(prenom(info.nom))} 👋</h1><p class="mut">Choisis ton mot de passe et c'est parti.</p>
+  <form id="f"><label for="em">Ton adresse mail</label><input id="em" type="email" value="${esc(info.email)}" readonly autocomplete="username">
+  <label for="mp">Ton mot de passe</label><input id="mp" type="password" autocomplete="new-password" required><div class="regles" id="rg"></div>
+  <label for="mp2">Encore une fois</label><input id="mp2" type="password" autocomplete="new-password" required>
+  <button class="go gros" style="width:100%;margin-top:18px">C'est parti</button><div class="erreur" id="er" role="alert"></div></form>`);
+  brancherRegles('mp','rg');$('#mp').focus();
+  $('#f').onsubmit=async ev=>{ev.preventDefault();if($('#mp').value!==$('#mp2').value){$('#er').textContent='Les deux mots de passe ne sont pas pareils.';return}
+    const b=ev.submitter;b.disabled=true;
+    try{const r=await api('accepterInvitation',inv,$('#mp').value);setToken(r.token);history.replaceState(null,'',location.pathname);confettis();await recharger();toast('Ton compte est prêt, bienvenue !')}catch(e){$('#er').textContent=e.message;b.disabled=false}};
+}
+function ecranPremier(){
+  $('#app').innerHTML=cadre(`<h1>Premier lancement</h1><p class="mut">Crée le compte de direction. Il aura tous les droits et pourra inviter les autres.</p>
+  <form id="f"><label for="nm">Nom</label><input id="nm" required><label for="em">Adresse mail</label><input id="em" type="email" required>
+  <label for="mp">Mot de passe</label><input id="mp" type="password" autocomplete="new-password" required><div class="regles" id="rg"></div>
+  <label for="mp2">Encore une fois</label><input id="mp2" type="password" autocomplete="new-password" required>
+  <button class="go gros" style="width:100%;margin-top:18px">Créer le compte</button><div class="erreur" id="er" role="alert"></div></form>`);
+  brancherRegles('mp','rg');
+  $('#f').onsubmit=async ev=>{ev.preventDefault();if($('#mp').value!==$('#mp2').value){$('#er').textContent='Les deux mots de passe ne sont pas pareils.';return}
+    const b=ev.submitter;b.disabled=true;
+    try{await api('creerPremierPdg',$('#nm').value,$('#em').value,$('#mp').value);const r=await api('connexion',$('#em').value,$('#mp').value);setToken(r.token);await recharger()}catch(e){$('#er').textContent=e.message;b.disabled=false}};
+}
+async function deco(expire){if(S.token&&!expire){try{await api('deconnexion',S.token)}catch(e){}try{localStorage.removeItem(CLE+'_cache_poseur')}catch(e){}}setToken(null);S.data=null;ecranConnexion(expire?'Session expirée, reconnecte-toi.':'')}
+
+/* ---------- Navigation ---------- */
+const MENUS={
+ pdg:[['Accueil','accueil'],['Leads','appel'],['Dossiers','dossiers'],['Planning','planning'],['Fournisseurs','camion'],['Catalogue','catalogue'],['Régies','regies'],['Commissions','euro'],['Équipe','comptes'],['Connexions','journal'],['Réglages','reglages']],
+ telepro:[['Mes leads','appel'],['Mes clients','dossiers']],
+ regie:[['Mon espace','accueil'],['Mes dossiers','dossiers']],
+ poseur:[['Mes chantiers','planning']]};
+async function recharger(){const J=S.data&&S.data.jour;let d;try{d=await api('charger',S.token);S.horsLigne=false}catch(e){if(e.reseau&&S.data&&S.data.moi&&S.data.moi.role==='poseur'){S.horsLigne=true;appliquerFile(S.base||S.data);dessiner();return}throw e}
+  if(d.moi.role==='poseur'){memoriserPoseur(d);d=appliquerFile(d)}if(J&&d.jour)['appels','joints','interesses'].forEach(k=>d.jour[k]=Math.max(d.jour[k]||0,J[k]||0));S.data=d;dessiner()}
+function dessiner(){const r=S.data.moi.role,M=MENUS[r];if(!S.vue||!M.some(m=>m[0]===S.vue))S.vue=M[0][0];
+  const nouveaux=S.data.dossiers.filter(d=>d.etape===S.data.reglages.etapes[0]).length;
+  $('#app').innerHTML=`<div class="app"><aside class="cote"><div class="logo">${LOGO}</div><nav class="nav" aria-label="Menu">
+  ${M.map(([n,i])=>`<button data-v="${esc(n)}" class="${n===S.vue?'on':''}" ${n===S.vue?'aria-current="page"':''}>${ico(i)}<span>${esc(n)}</span>${n==='Dossiers'&&r==='pdg'&&nouveaux?`<span class="badge">${nouveaux}</span>`:''}${(n==='Mes leads'||n==='Leads')&&(S.data.leads||[]).length?`<span class="badge">${S.data.leads.length}</span>`:''}</button>`).join('')}</nav>
+  <div class="moi">${avatar(S.data.moi.nom)}<div><div style="color:#fff;font-weight:700">${esc(prenom(S.data.moi.nom))}</div><a href="#" id="mdp">Mot de passe</a> · <a href="#" id="out">Sortir</a></div></div></aside>
+  <main id="m"></main></div><div id="couche"></div>`;
+  $$('.nav button').forEach(b=>b.onclick=()=>{S.vue=b.dataset.v;dessiner();window.scrollTo(0,0)});
+  $('#out').onclick=e=>{e.preventDefault();deco()};$('#mdp').onclick=e=>{e.preventDefault();modalMdp()};
+  ({'Accueil':vueAccueil,'Dossiers':vueDossiers,'Mes dossiers':vueDossiers,'Mes clients':vueDossiers,'Leads':vueLeadsDirection,'Mes leads':vueMesLeads,'Régies':vueRegies,'Commissions':vueCommissions,'Équipe':vueEquipe,'Connexions':vueConnexions,'Réglages':vueReglages,'À appeler':vueAppels,'Mon espace':vueRegie,'Planning':vuePlanning,'Fournisseurs':vueFournisseurs,'Catalogue':vueCatalogue,'Mes chantiers':vueChantiers})[S.vue]();
+  if(r==='regie')popupAlertes();
+}
+function tete(titre,sous,droite){return `<div class="tete ligne entre"><div><h1>${titre}</h1>${sous?`<p class="mut">${sous}</p>`:''}</div>
+  <div class="ligne">${droite||''}<span class="mobile-moi ligne"><button class="sec" id="mdp2">Mot de passe</button><button class="sec" id="out2">Sortir</button></span></div></div>`}
+function brancherTete(){if($('#out2'))$('#out2').onclick=()=>deco();if($('#mdp2'))$('#mdp2').onclick=modalMdp}
+const nomRegie=id=>(S.data.regies.find(r=>r.id===id)||{}).nom||'';
+function moisCourant(){return new Date().toISOString().slice(0,7)}
+function poseCeMois(d){if(!d.datePose)return false;const[j,m,a]=String(d.datePose).slice(0,10).split('/');return `${a}-${m}`===moisCourant()}
+function bonjour(){const h=new Date().getHours();return h<6?'Bonne nuit':h<18?'Salut':'Bonsoir'}
+const dateLongue=()=>new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+
+/* ---------- Thermomètre ---------- */
+function thermometre(n,objectif,titre,phrase){const pct=Math.min(100,n/objectif*100);
+  return `<div class="carte thermo"><div class="tube" role="img" aria-label="${n} sur ${objectif}">
+  ${[25,50,75].map(g=>`<span class="graduation" style="bottom:${g}%"></span>`).join('')}<i style="height:0%" data-h="${Math.max(pct,n?4:0)}"></i></div>
+  <div><h2 style="margin-bottom:6px">${titre}</h2><div class="num">${n}<small> / ${objectif}</small></div><p class="chaleur">${phrase}</p></div></div>`}
+function animerThermo(){requestAnimationFrame(()=>setTimeout(()=>$$('.tube i').forEach(i=>i.style.height=i.dataset.h+'%'),60))}
+function phraseChaleur(n,obj){const p=n/obj;return p===0?'Le compteur est froid : première pose à aller chercher ❄️':p<.25?'Ça se réchauffe 🌤️':p<.5?'Ça chauffe 🔥':p<.8?'Ça chauffe fort 🔥🔥':p<1?'Presque au max, on lâche rien 🚀':'Objectif atteint 🏆'}
+
+/* ---------- Accueil direction ---------- */
+function vueAccueil(){const D=S.data.dossiers,E=S.data.reglages.etapes,poses=D.filter(poseCeMois).length;
+  const nouveaux=D.filter(d=>d.etape===E[0]),aValider=D.filter(d=>{const {P}=piecesInfo(d);return Object.values(P).some(x=>x.statut==='envoyée')});
+  const sansRegie=D.filter(d=>!d.regieId&&!/perdu|refus/i.test(d.etape)&&E.indexOf(d.etape)>=2);
+  const grands=D.filter(d=>Number(d.surface)>=90).length;
+  const max=Math.max(1,...etapesActives().map(e=>D.filter(d=>d.etape===e).length));
+  const classement=(S.data.commissions||[]).filter(c=>c.poses>0).sort((a,b)=>b.poses-a.poses||b.total-a.total);
+  const parSource={};D.forEach(d=>{const s=d.source||'Non renseignée';parSource[s]=(parSource[s]||0)+1});const maxS=Math.max(1,...Object.values(parSource));
+  $('#m').innerHTML=tete(`${bonjour()} ${esc(prenom(S.data.moi.nom))} 👋`,`On est ${dateLongue()}.`,`<button class="go" id="nv">＋ Nouveau dossier</button>`)+`
+  <div class="grille g2">${thermometre(poses,100,'Poses du mois',phraseChaleur(poses,100))}
+  <div class="carte"><h2>À faire maintenant</h2><div class="afaire">
+   ${[[nouveaux.length,'Nouvelles demandes à traiter',{etape:E[0]}],[aValider.length,'Pièces envoyées à valider',{aValider:1}],[sansRegie.length,'Dossiers qualifiés sans régie',{sansRegie:1}]]
+   .map(([n,t,f],i)=>`<button data-f='${esc(JSON.stringify(f))}'><span class="n ${n?'':'ok'}">${n||'✓'}</span>${t}</button>`).join('')}</div></div></div>
+  <div class="grille g3" style="margin-top:16px">
+   <div class="kpi"><div class="num">${D.length}</div><div class="l">dossiers au total</div></div>
+   <div class="kpi"><div class="num">${grands}</div><div class="l">maisons de 90 m² et plus</div></div>
+   <div class="kpi"><div class="num">${eur((S.data.commissions||[]).reduce((s,c)=>s+c.total,0))}</div><div class="l">commissions régies du mois</div></div></div>
+  <div class="grille g2" style="margin-top:16px">
+   <div class="carte"><h2>Le parcours des dossiers</h2><div class="parcours">${etapesActives().map(e=>{const n=D.filter(d=>d.etape===e).length;
+     return `<button data-e="${esc(e)}"><span>${esc(e)}</span><span class="bar"><i style="width:${n/max*100}%;background:${couleurEtape(e)}"></i></span><span class="v">${n}</span></button>`}).join('')}</div></div>
+   <div class="grille" style="align-content:start">
+    <div class="carte"><h2>Classement des régies du mois</h2>${classement.length?`<div class="podium">${classement.slice(0,5).map((c,i)=>`<div class="place"><span class="med">${['🥇','🥈','🥉'][i]||'·'}</span><b>${esc(c.regie)}</b><span><span class="num">${c.poses}</span> pose${c.poses>1?'s':''}</span></div>`).join('')}</div>`:'<p class="mut">Pas encore de pose ce mois-ci. La première régie qui pose prend la tête.</p>'}</div>
+    <div class="carte"><h2>D'où viennent les clients</h2><div class="parcours">${Object.entries(parSource).sort((a,b)=>b[1]-a[1]).map(([s,n])=>`<button data-s="${esc(s)}"><span>${esc(s)}</span><span class="bar"><i style="width:${n/maxS*100}%;background:var(--navy)"></i></span><span class="v">${n}</span></button>`).join('')||'<p class="mut">Aucun dossier pour l\'instant.</p>'}</div></div>
+   </div></div>
+  ${(S.data.alertes||[]).length?`<div class="carte" style="margin-top:16px"><h2>Alertes envoyées aux régies</h2>${S.data.alertes.map(a=>`<div class="alerte ligne entre"><span>${esc(nomRegie(a.regieId))} · ${esc(a.message)} <span class="mut">· ${a.vue?'vue le '+esc(a.vueLe):'pas encore vue'}</span></span><button class="sec" data-a="${esc(a.id)}">C'est réglé</button></div>`).join('')}</div>`:''}`;
+  brancherTete();animerThermo();$('#nv').onclick=()=>ouvrir(null);
+  $$('[data-f]').forEach(b=>b.onclick=()=>{S.filtre=JSON.parse(b.dataset.f);S.affichage='liste';S.vue='Dossiers';dessiner()});
+  $$('[data-e]').forEach(b=>b.onclick=()=>{S.filtre={etape:b.dataset.e};S.vue='Dossiers';dessiner()});
+  $$('[data-s]').forEach(b=>b.onclick=()=>{S.filtre={source:b.dataset.s};S.affichage='liste';S.vue='Dossiers';dessiner()});
+  $$('[data-a]').forEach(b=>b.onclick=async()=>{await api('alerteVue',S.token,b.dataset.a);recharger()});
+}
+
+/* ---------- Dossiers : tableau et liste ---------- */
+function filtrer(D){const f=S.filtre,E=S.data.reglages.etapes;
+  if(f.q){const q=f.q.toLowerCase();D=D.filter(d=>[d.nom,d.prenom,d.telephone,d.ville,d.cp,d.id].join(' ').toLowerCase().includes(q))}
+  if(f.etape)D=D.filter(d=>d.etape===f.etape);if(f.source)D=D.filter(d=>(d.source||'Non renseignée')===f.source);if(f.regie)D=D.filter(d=>d.regieId===f.regie);
+  if(f.couleur)D=D.filter(d=>d.couleur===f.couleur);if(f.g90)D=D.filter(d=>Number(d.surface)>=90);
+  if(f.aValider)D=D.filter(d=>Object.values(piecesInfo(d).P).some(x=>x.statut==='envoyée'));
+  if(f.sansRegie)D=D.filter(d=>!d.regieId&&!/perdu|refus/i.test(d.etape)&&E.indexOf(d.etape)>=2);
+  return D}
+function carteDossier(d,liste){const pi=piecesInfo(d),R=S.data.moi.role;
+  return `<button class="fiche" data-id="${esc(d.id)}" style="border-left:5px solid ${couleurEtape(d.etape)}">
+  <span><b>${esc((d.prenom+' '+d.nom).trim()||'Sans nom')}</b><span class="mut">${esc(d.ville)} ${esc(d.cp)}${d.zone==='H3'?' · <span class="pill p-rouge">H3</span>':''}</span></span>
+  ${liste?`<span class="opt"><span class="pill" style="background:${couleurEtape(d.etape)}22;color:var(--txt)">${esc(d.etape)}</span>${R==='pdg'&&d.regieId?` <span class="mut">· ${esc(nomRegie(d.regieId))}</span>`:''}</span>`:''}
+  <span class="bas">${pill(d.couleur)}${Number(d.surface)>=90?'<span class="pill p-vert">90 m²+</span>':''}${!liste?`<span class="mini" title="${pi.v} pièces validées sur ${pi.t}"><i style="width:${pi.v/pi.t*100}%"></i></span>`:''}</span>
+  ${liste?`<span class="mut">${d.manquantes.length?`<span class="pill p-orange">${d.manquantes.length} pièce${d.manquantes.length>1?'s':''} à fournir</span>`:`${pi.v}/${pi.t} pièces`}</span>`:''}</button>`}
+function vueDossiers(){const R=S.data.moi.role,f=S.filtre,E=S.data.reglages.etapes;
+  if(!S.affichage)S.affichage=window.innerWidth<820?'liste':'tableau';
+  const D=filtrer(S.data.dossiers.slice().sort((a,b)=>String(b.id).localeCompare(String(a.id))));
+  const filtreSpecial=f.aValider?'Pièces à valider':f.sansRegie?'Qualifiés sans régie':f.source?'Origine : '+f.source:'';
+  $('#m').innerHTML=tete(R==='regie'?'Mes dossiers':'Dossiers',`${D.length} dossier${D.length>1?'s':''}${filtreSpecial?' · '+esc(filtreSpecial)+' <button class="lien" id="raz">tout voir</button>':''}`,`<button class="go" id="nv">＋ Nouveau dossier</button>`)+`
+  <div class="outils"><input id="q" type="search" placeholder="Chercher un nom, un téléphone, une ville…" value="${esc(f.q||'')}" aria-label="Chercher">
+  <div class="chips">${['bleu','jaune','violet','rose'].map(c=>`<button class="chip ${f.couleur===c?'on':''}" data-c="${c}">${c}</button>`).join('')}<button class="chip ${f.g90?'on':''}" id="g9">90 m²+</button></div>
+  ${R==='pdg'?`<select id="fr" aria-label="Régie"><option value="">Toutes les régies</option>${S.data.regies.map(r=>`<option value="${esc(r.id)}" ${f.regie===r.id?'selected':''}>${esc(r.nom)}</option>`).join('')}</select>`:''}
+  <span class="bascule" style="margin-left:auto"><button id="vt" class="${S.affichage==='tableau'?'on':''}">Tableau</button><button id="vl" class="${S.affichage==='liste'?'on':''}">Liste</button></span></div>
+  <div id="zone"></div>`;
+  if(S.affichage==='tableau'){const cols=(f.etape?[f.etape]:E);
+    $('#zone').innerHTML=`<div class="kanban">${cols.map(e=>{const L=D.filter(d=>d.etape===e);return `<section class="col ${L.length?'':'vide'}" aria-label="${esc(e)}"><h3><span class="pt" style="background:${couleurEtape(e)}"></span>${esc(e)}<span class="c">${L.length}</span></h3>${L.map(d=>carteDossier(d)).join('')}</section>`}).join('')}</div>`}
+  else $('#zone').innerHTML=`<div class="liste">${D.map(d=>carteDossier(d,true)).join('')||'<div class="carte vide">Aucun dossier ici.</div>'}</div>`;
+  brancherTete();
+  const maj=(k,v)=>{S.filtre[k]=v;vueDossiers()};
+  $('#q').oninput=e=>{S.filtre.q=e.target.value;clearTimeout(S._t);S._t=setTimeout(()=>{vueDossiers();const q=$('#q');q.focus();q.setSelectionRange(q.value.length,q.value.length)},300)};
+  $$('[data-c]').forEach(b=>b.onclick=()=>maj('couleur',f.couleur===b.dataset.c?'':b.dataset.c));$('#g9').onclick=()=>maj('g90',!f.g90);
+  if($('#fr'))$('#fr').onchange=e=>maj('regie',e.target.value);if($('#raz'))$('#raz').onclick=()=>{S.filtre={};vueDossiers()};
+  $('#vt').onclick=()=>{S.affichage='tableau';vueDossiers()};$('#vl').onclick=()=>{S.affichage='liste';vueDossiers()};
+  $$('[data-id]').forEach(t=>t.onclick=()=>ouvrir(t.dataset.id));$('#nv').onclick=()=>ouvrir(null);
+}
+
+/* ---------- Fiche dossier ---------- */
+function champ(id,lab,v,type='text',extra=''){return `<div><label for="${id}">${lab}</label><input id="${id}" type="${type}" value="${esc(v)}" ${extra}></div>`}
+function sel(id,lab,v,opts){return `<div><label for="${id}">${lab}</label><select id="${id}"><option value=""></option>${opts.map(o=>{const val=Array.isArray(o)?o[0]:o,t=Array.isArray(o)?o[1]:o;return `<option value="${esc(val)}" ${String(v)===String(val)?'selected':''}>${esc(t)}</option>`}).join('')}</select></div>`}
+function isoDate(fr){if(!fr)return'';const[d,h]=String(fr).split(' ');const[j,m,a]=d.split('/');return a?`${a}-${m}-${j}${h?'T'+h:''}`:''}
+async function ouvrir(id){const R=S.data.moi.role,G=S.data.reglages;const d=id?S.data.dossiers.find(x=>x.id===id):{source:R==='regie'?'Régie partenaire':'',etape:G.etapes[0],manquantes:[],pieces:'{}'};
+  const pi=piecesInfo(d),P=pi.P,E=etapesActives(),iE=E.indexOf(d.etape),suivante=iE>=0&&iE<E.length-1?E[iE+1]:null;
+  const tele=(S.data.utilisateurs||[]).filter(u=>u.role==='telepro');
+  $('#couche').innerHTML=`<div class="panneau" role="dialog" aria-modal="true" aria-labelledby="tf"><div>
+  <div class="ligne entre"><h1 id="tf" style="margin:0">${id?esc((d.prenom+' '+d.nom).trim()||'Sans nom'):'Nouveau dossier'}</h1><button class="sec" id="fer">Fermer</button></div>
+  ${id?`<p class="mut" style="margin-top:6px">${esc(d.ville)} ${esc(d.cp)} ${d.zone?'· zone '+esc(d.zone):''} ${pill(d.couleur)} ${Number(d.surface)>=90?'<span class="pill p-vert">90 m²+</span>':''}</p>
+  <div class="carte" style="margin-top:14px"><div class="ligne entre"><h2 style="margin:0">Étape : ${esc(d.etape)}</h2><span class="mut">${avancement(d)} % du parcours</span></div>
+   <div class="etapes" aria-hidden="true">${E.map((e,i)=>`<span class="${i<iE?'fait':i===iE?'ici':''}" title="${esc(e)}"></span>`).join('')}</div>
+   ${R!=='regie'?`<div class="suivante">${suivante?`<button class="go gros" id="next">Passer à : ${esc(suivante)} →</button>`:''}
+    <label for="et" class="hide">Autre étape</label><select id="et" style="width:auto"><option value="">Autre étape…</option>${G.etapes.filter(e=>e!==d.etape).map(e=>`<option>${esc(e)}</option>`).join('')}</select></div>`:''}</div>`:''}
+  ${d.zone==='H3'?'<div class="alerte rouge">Zone H3 : ce dossier n\'est pas pris en charge.</div>':''}
+  ${d.couleur==='rose'?'<div class="alerte">Profil rose : le client aura un reste à charge, à présenter dès la visite.</div>':''}
+  ${id?`<details class="sec" open><summary>📎 Pièces du dossier <span class="pill ${pi.v===pi.t?'p-vert':''}">${pi.v}/${pi.t}</span></summary><div>
+   ${G.pieces.map(p=>{const x=P[p.id]||{},st=x.statut||'manquante',due=d.manquantes.some(m=>m.id===p.id);return `<div class="piece"><span class="coche ${esc(st)}">${st==='validée'?'✓':st==='refusée'?'!':st==='envoyée'?'…':''}</span>
+   <div><b>${esc(p.nom)}</b>${due&&st!=='envoyée'?' <span class="pill p-orange">à fournir</span>':''}<br><span class="mut">${x.nom?esc(st)+' · '+esc(x.date)+' · '+esc(x.par):'Demandée à partir de : '+esc(p.aPartirDe)}${x.motif?' · '+esc(x.motif):''}</span></div>
+   <div class="ligne"><label style="margin:0"><input type="file" data-up="${esc(p.id)}" class="hide"><span class="pill" style="cursor:pointer;padding:7px 12px">Envoyer</span></label>
+   ${x.fichier?`<button class="sec" data-voir="${esc(p.id)}">Voir</button>`:''}${R==='pdg'&&x.fichier&&st!=='validée'?`<button class="vert" data-ok="${esc(p.id)}">Valider</button><button class="danger" data-ko="${esc(p.id)}">Refuser</button>`:''}</div></div>`}).join('')}</div></details>${blocPhotos(d,P)}`:''}
+  <details class="sec" ${id?'':'open'}><summary>🧭 D'où vient ce client</summary><div>
+   <div class="grille g2" style="gap:0 14px">${R==='regie'?`<div><label>Origine</label><input value="Régie partenaire" disabled></div>`:sel('source','Origine',d.source,G.sources)}
+   ${champ('fournisseurLead','Fournisseur',d.fournisseurLead,'text','placeholder="nom du fournisseur, campagne…"')}</div></div></details>
+  <details class="sec" ${id?'':'open'}><summary>👤 Client et logement</summary><div>
+   <div class="grille g3" style="gap:0 14px">${sel('civilite','Civilité',d.civilite,['M.','Mme'])}${champ('prenom','Prénom',d.prenom)}${champ('nom','Nom',d.nom)}
+   ${champ('telephone','Téléphone',d.telephone,'tel')}${champ('email','Email',d.email,'email')}${champ('cp','Code postal',d.cp,'text','inputmode="numeric" maxlength="5"')}</div>
+   <div class="grille g2" style="gap:0 14px">${champ('adresse','Adresse',d.adresse)}${champ('ville','Ville',d.ville)}</div>
+   <div class="grille g3" style="gap:0 14px">${champ('nbPersonnes','Personnes au foyer',d.nbPersonnes,'number','min="1" max="20" inputmode="numeric"')}${champ('rfr','Revenu fiscal de référence (€)',d.rfr,'number','min="0" inputmode="numeric"')}<div><label>Profil</label><div id="prof" class="profil">${pill(d.couleur)||'<span class="mut">rentre le revenu et les personnes</span>'}</div></div>
+   ${champ('surface','Surface chauffée (m²)',d.surface,'number')}
+   ${sel('chauffage','Chauffage actuel',d.chauffage,['Fioul','Gaz','Électrique','Bois','Propane','Autre'])}${sel('emetteurs','Émetteurs',d.emetteurs,['Radiateurs à eau','Plancher chauffant','Radiateurs électriques','Autre'])}
+   ${sel('proprietaireOccupant','Propriétaire occupant',d.proprietaireOccupant,['Oui','Non'])}${sel('maisonPlus2ans','Maison de plus de 2 ans',d.maisonPlus2ans,['Oui','Non'])}${champ('dateVisite','Visite technique',isoDate(d.dateVisite),'datetime-local')}</div></div></details>
+  ${R==='pdg'?`<details class="sec" ${id&&!d.regieId?'open':''}><summary>🤝 Affectation</summary><div><div class="grille g2" style="gap:0 14px">${sel('regieId','Régie',d.regieId,S.data.regies.map(r=>[r.id,r.nom]))}${sel('teleproId','Télépro',d.teleproId,tele.map(u=>[u.id,u.nom]))}</div></div></details>`:''}
+  ${R==='pdg'&&id&&G.devis?blocDevis(d):''}
+  ${R==='pdg'&&id?blocPose(d):''}
+  ${R==='pdg'&&id&&G.contrat?blocContrat(d):''}
+  <details class="sec"><summary>📝 Notes</summary><div><textarea id="notes" rows="3" aria-label="Notes">${esc(d.notes)}</textarea></div></details>
+  <div class="ligne" style="margin-top:16px"><button class="gros" id="sv">${id?'Enregistrer':'Créer le dossier'}</button><span class="erreur" id="er" role="alert"></span></div>
+  ${id&&R==='pdg'&&d.regieId?`<details class="sec"><summary>📣 Prévenir la régie</summary><div class="ligne"><input id="al" placeholder="Ex : il manque la taxe foncière…" style="flex:1"><button id="alb">Envoyer l'alerte</button></div></details>`:''}
+  ${id&&R!=='regie'?`<details class="sec"><summary>📞 Appels</summary><div id="ap" class="mut">Chargement…</div></details>`:''}
+  ${id&&R==='pdg'?`<details class="sec"><summary>🕓 Historique</summary><div id="hi" class="mut">Chargement…</div></details>`:''}
+  </div></div>`;
+  const fermer=()=>$('#couche').innerHTML='';$('#fer').onclick=fermer;if(R==='pdg'&&id)brancherPose(d);if($('#sySv'))brancherContrat(d);if($('#dvNew'))brancherDevis(d);$('.panneau').onclick=e=>{if(e.target.classList.contains('panneau'))fermer()};
+  document.onkeydown=e=>{if(e.key==='Escape'&&$('.panneau'))fermer()};
+  const majProfil=()=>{const c=profil($('#cp').value,$('#nbPersonnes').value,$('#rfr').value);$('#prof').innerHTML=c?pill(c)+(c==='rose'?' <span class="mut">reste à charge</span>':''):'<span class="mut">rentre le revenu et les personnes</span>'};
+  ['cp','nbPersonnes','rfr'].forEach(k=>$('#'+k).addEventListener('input',majProfil));
+  $('#sv').onclick=async()=>{const keys=['source','fournisseurLead','civilite','prenom','nom','telephone','email','cp','adresse','ville','surface','nbPersonnes','rfr','chauffage','emetteurs','proprietaireOccupant','maisonPlus2ans','dateVisite','notes','regieId','teleproId'];
+    const o={};keys.forEach(k=>{const el=$('#'+k);if(el)o[k]=el.value});$('#er').textContent='';$('#sv').disabled=true;
+    try{if(id){await api('modifierDossier',S.token,id,o);toast('Enregistré ✓');await recharger();ouvrir(id)}else{const nid=await api('creerDossier',S.token,o);toast('Dossier créé ✓');await recharger();ouvrir(nid)}}catch(e){$('#er').textContent=e.message;$('#sv').disabled=false}};
+  if(!id)return;
+  const etape=async e=>{try{await api('changerEtape',S.token,id,e);if(e===G.etapePose)confettis();toast(e===G.etapePose?'Une pose de plus 🎉':'Étape : '+e);await recharger();ouvrir(id)}catch(er){toast(er.message);ouvrir(id)}};
+  if($('#next'))$('#next').onclick=()=>etape(suivante);if($('#et'))$('#et').onchange=e=>{if(e.target.value)etape(e.target.value)};
+  $$('[data-up]').forEach(inp=>inp.onchange=async()=>{const f=inp.files[0];if(!f)return;if(f.size>10e6){toast('10 Mo maximum.');return}
+    const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.readAsDataURL(f)});toast('Envoi en cours…');
+    try{await api('envoyerPiece',S.token,id,inp.dataset.up,f.name,f.type||'application/octet-stream',b64);toast('Pièce envoyée ✓');await recharger();ouvrir(id)}catch(e){toast(e.message)}});
+  $$('[data-vph]').forEach(b=>b.onclick=async()=>{const [pid,n]=b.dataset.vph.split('|');try{const r=await api('lienPiece',S.token,id,pid,Number(n));voirImage(r)}catch(e){toast(e.message)}});
+  chargerVignettes(id);
+  $$('[data-voir]').forEach(b=>b.onclick=async()=>{let r;try{r=await api('lienPiece',S.token,id,b.dataset.voir)}catch(e){return toast(e.message)}if(IMAGE_LISIBLE.test(r.type))return voirImage(r);const a=document.createElement('a');a.href=`data:${r.type};base64,${r.base64}`;a.download=r.nom;a.click()});
+  $$('[data-ok]').forEach(b=>b.onclick=async()=>{await api('statutPiece',S.token,id,b.dataset.ok,'validée','');toast('Pièce validée ✓');await recharger();ouvrir(id)});
+  $$('[data-ko]').forEach(b=>b.onclick=()=>demander('Pourquoi tu refuses cette pièce ?','La régie sera prévenue.',async m=>{await api('statutPiece',S.token,id,b.dataset.ko,'refusée',m);await recharger();ouvrir(id)}));
+  if($('#alb'))$('#alb').onclick=async()=>{const m=$('#al').value.trim();if(!m)return;await api('creerAlerte',S.token,id,m);toast('Alerte envoyée à la régie');$('#al').value=''};
+  if(R!=='regie'){const h=await api('historique',S.token,id);const ap=$('#ap');if(ap){const v=d.appel;ap.classList.remove('mut');ap.innerHTML=`${v&&!v.ok?`<div class="blocage">${v.raisons.map(esc).join('<br>')}</div>`:''}
+    <div class="ligne" style="margin:10px 0"><select id="res" style="width:auto" aria-label="Résultat">${G.resultatsAppel.map(r=>`<option>${esc(r)}</option>`).join('')}</select><input id="rn" placeholder="Note" style="flex:1" aria-label="Note"><button id="rb">Noter l'appel</button></div>
+    <table>${h.appels.map(a=>`<tr><td class="mut">${esc(a.date)}</td><td>${esc(a.nom)}</td><td>${esc(a.resultat)}</td><td>${esc(a.note)}</td></tr>`).join('')||'<tr><td class="mut">Aucun appel.</td></tr>'}</table>`;
+    $('#rb').onclick=async()=>{try{await api('noterAppel',S.token,id,$('#res').value,$('#rn').value);toast('Appel noté ✓');await recharger();ouvrir(id)}catch(e){toast(e.message)}}}
+    if($('#hi')){$('#hi').classList.remove('mut');$('#hi').innerHTML=`<table>${h.journal.map(j=>`<tr><td class="mut">${esc(j.date)}</td><td>${esc(j.nom)}</td><td>${esc(j.action)}</td><td>${esc(j.detail)}</td></tr>`).join('')}</table>`}}
+}
+
+/* ---------- Leads ---------- */
+const RES_FIN={'Pas intéressé':'p-rouge','Hors critères':'p-rouge','Faux numéro':'p-rouge','Ne plus appeler':'p-rouge'};
+function ordreLeads(L){return L.slice().sort((a,b)=>(b.rappelDu?1:0)-(a.rappelDu?1:0)||(a.statut==='À rappeler'&&!a.rappelDu)-(b.statut==='À rappeler'&&!b.rappelDu)||String(a.recu).localeCompare(String(b.recu)))}
+/* Mode appel : un client à la fois, résultat en un clic (ou une touche), le suivant arrive tout seul. */
+const RESULTATS=[['Intéressé','✓ Intéressé','ok'],['Pas de réponse','Pas de réponse',''],['Messagerie','Messagerie',''],['À rappeler','📅 À rappeler',''],
+  ['Pas intéressé','Pas intéressé','fin'],['Hors critères','Hors critères','fin'],['Faux numéro','Faux numéro','fin'],['Ne plus appeler','Ne plus appeler','fin']];
+const OBJECTIF_APPELS=80;
+function creneauOuvert(){const d=new Date(),j=d.getDay(),h=d.getHours()+d.getMinutes()/60;return j>=1&&j<=5&&((h>=10&&h<13)||(h>=14&&h<20))}
+function fileLeads(){const F=S.faits||{},lim=Date.now()-2*36e5;return (S.data.leads||[]).filter(l=>!S.enCours?.has(l.id)&&!(F[l.id]>lim)&&(l.statut==='À appeler'||l.rappelDu||(l.statut==='À rappeler'&&!l.rappelLe))&&!(l.appel&&!l.appel.ok&&l.appel.raisons.some(r=>!/créneau/i.test(r))))}
+function vueMesLeads(){
+  if(S.listeLeads)return vueListeLeads();
+  const F=fileLeads(),l=F[0],J=S.data.jour||{appels:0,joints:0,interesses:0},ouvert=creneauOuvert(),pct=Math.min(100,Math.round(J.appels/OBJECTIF_APPELS*100));
+  const nom=l?esc((l.prenom+' '+l.nom).trim()||'Sans nom'):'';
+  $('#m').innerHTML=tete(`${bonjour()} ${esc(prenom(S.data.moi.nom))} 👋`,'',`<button class="sec" id="vl">Voir la liste</button>`)+`
+  <div class="jour carte"><div class="ligne entre"><b>Aujourd'hui</b><span class="mut">${(S.data.leadsTotal||0).toLocaleString('fr-FR')} contacts dans ta liste</span></div>
+   <div class="grille g3" style="margin:10px 0"><div class="kpi"><div class="num">${J.appels}</div><div class="l">appels</div></div>
+   <div class="kpi"><div class="num" style="color:var(--navy)">${J.joints}</div><div class="l">personnes jointes</div></div>
+   <div class="kpi"><div class="num" style="color:var(--vert)">${J.interesses}</div><div class="l">intéressés 🔥</div></div></div>
+   <div class="barre" role="progressbar" aria-valuenow="${J.appels}" aria-valuemax="${OBJECTIF_APPELS}" aria-label="Objectif du jour"><i style="width:${pct}%"></i></div>
+   <p class="mut" style="margin:6px 0 0">Objectif : ${OBJECTIF_APPELS} appels${J.appels>=OBJECTIF_APPELS?' — atteint, bravo 🎉':''}</p></div>
+  ${!ouvert?`<div class="carte bloc-hors">⏸ Hors créneau d'appel. On appelle en semaine, de 10 h à 13 h et de 14 h à 20 h.</div>`:''}
+  ${l?`<section class="appelant carte" aria-label="Client à appeler">
+   <div class="ligne entre" style="align-items:flex-start"><div><div class="nomc">${nom}</div>
+    <div class="mut">${esc(l.cp)} ${esc(l.ville)} · ${esc(l.fournisseur||l.source||'')} · essai ${l.appel.tentatives30j+1}/4</div>
+    ${l.statut==='À rappeler'?`<div class="pill p-orange" style="margin-top:6px">📅 Rappel prévu ${esc(l.rappelLe)}</div>`:''}
+    ${l.notes?`<div class="notesc">${esc(l.notes).replace(/\n/g,'<br>')}</div>`:''}</div>
+    <div class="numc"><a class="tel gros" id="tel" href="tel:${esc(l.telephone)}">${ico('appel').replace('<svg','<svg width="22" height="22"')} ${esc(String(l.telephone).replace(/(\d\d)(?=\d)/g,'$1 '))}</a>
+    <button class="sec petit" id="cp">Copier le numéro</button></div></div>
+   ${l.appel.ok?'':`<p style="color:var(--rouge);font-weight:700">${esc(l.appel.raisons[0]||'')}</p>`}
+   <div class="res">${RESULTATS.map(([r,t,c],k)=>`<button class="r ${c}" data-res="${esc(r)}" ${ouvert&&l.appel.ok?'':'disabled'}><kbd>${k+1}</kbd>${t}</button>`).join('')}</div>
+   <details class="script"><summary>Aide-mémoire pour l'appel</summary><ol>
+    <li>Se présenter : « Bonjour, [ton prénom] de ${esc(SOC.court)}, je vous appelle au sujet de votre projet de chauffage. »</li>
+    <li>Propriétaire ou locataire ? Maison individuelle ? Depuis plus de 2 ans ?</li>
+    <li>Chauffage actuel (fioul, gaz, électrique…) et surface chauffée.</li>
+    <li>Nombre de personnes au foyer et revenu fiscal de référence (sur l'avis d'impôt) : le profil se calcule tout seul.</li>
+    <li>Ne jamais promettre de montant d'aide ni de travaux « gratuits » : un conseiller fait l'étude.</li></ol></details>
+  </section>
+  ${F.length>1?`<p class="mut" style="margin:14px 0 6px">Ensuite :</p><div class="suivants">${F.slice(1,5).map(x=>`<span>${esc((x.prenom+' '+x.nom).trim())} · ${esc(x.cp)}</span>`).join('')}</div>`:''}`
+  :`<div class="carte vide">Pas de lead à rappeler pour l'instant ☕<br>Les rappels programmés reviendront tout seuls à l'heure prévue.</div>`}
+  ${(S.data.mesFeuilles||[]).length?`<div class="carte" style="margin-top:16px"><h2>Ma data</h2><p class="mut">Choisis un statut sur chaque ligne. Quand un client est installable, mets <b>« ✅ Installable »</b> avec ses personnes au foyer et son revenu fiscal : il entre tout seul dans « Mes clients ».</p>
+   <div class="ligne">${S.data.mesFeuilles.map(f=>`<a class="tel" style="background:var(--navy)" href="${esc(f.url)}" target="_blank" rel="noopener">Ouvrir « ${esc(f.nom)} »</a>`).join('')}<button class="sec" id="scanT">J'ai mis des installables, vérifier</button></div></div>`:''}
+  <p class="mut raccourcis" style="margin-top:16px">Raccourcis clavier : touches 1 à 8 pour le résultat, A pour appeler.</p>`;
+  brancherTete();
+  $('#vl').onclick=()=>{S.listeLeads=true;vueMesLeads()};
+  if($('#scanT'))$('#scanT').onclick=async()=>{const b=$('#scanT');b.disabled=true;try{const r=await api('scannerData',S.token);toast(`${r.transferes} client(s) ajouté(s) à Mes clients${r.refuses?', '+r.refuses+' refusé(s) (voir la colonne CRM)':''}`);if(r.transferes)confettis();await recharger()}catch(e){toast(e.message);b.disabled=false}};
+  if(!l)return;
+  $('#cp').onclick=()=>{navigator.clipboard?.writeText(l.telephone).then(()=>toast('Numéro copié'),()=>toast(l.telephone))};
+  $$('[data-res]').forEach(b=>b.onclick=()=>resultatLead(l,b.dataset.res));
+}
+function vueListeLeads(){const L=S.data.leads||[];
+  $('#m').innerHTML=tete('Ma liste','Les prochains contacts, dans l\'ordre d\'appel.',`<button class="go" id="ma">Mode appel</button>`)+`<div class="grille">${L.map(carteLead).join('')||'<div class="carte vide">Aucun lead pour l\'instant ☕</div>'}</div>`;
+  brancherTete();brancherLeads();$('#ma').onclick=()=>{S.listeLeads=false;vueMesLeads()}}
+/* Résultat noté tout de suite à l'écran, envoyé au serveur en arrière-plan (4 s pour annuler un lead fermé). */
+function resultatLead(l,r){
+  if(r==='Intéressé')return modalInteresse(l);
+  if(r==='À rappeler')return modalRappel(l);
+  S.enCours=S.enCours||new Set();S.enCours.add(l.id);
+  const J=S.data.jour=S.data.jour||{appels:0,joints:0,interesses:0};J.appels++;if(!['Pas de réponse','Messagerie','Faux numéro'].includes(r))J.joints++;
+  let annule=false;const envoi=async()=>{if(annule)return;try{await api('traiterLead',S.token,l.id,r,{});retirerLead(l.id)}catch(e){S.enCours.delete(l.id);J.appels--;toast(e.message);vueMesLeads()}};
+  if(RES_FIN[r]){const t=toastAnnuler(`${(l.prenom+' '+l.nom).trim()} : ${r}`,()=>{annule=true;S.enCours.delete(l.id);J.appels--;if(r!=='Faux numéro')J.joints--;vueMesLeads()});setTimeout(envoi,4000)}
+  else{toast(r==='Pas de réponse'||r==='Messagerie'?'Noté, on réessaiera plus tard':'Noté');envoi()}
+  vueMesLeads();completerFile();
+}
+function retirerLead(id){(S.faits=S.faits||{})[id]=Date.now();S.data.leads=(S.data.leads||[]).filter(x=>x.id!==id);S.enCours?.delete(id);S.data.leadsTotal=Math.max(0,(S.data.leadsTotal||1)-1)}
+async function completerFile(){if(S.charge||fileLeads().length>8)return;S.charge=true;try{const d=await api('charger',S.token);const J=S.data.jour||{};if(d.jour)['appels','joints','interesses'].forEach(k=>d.jour[k]=Math.max(d.jour[k]||0,J[k]||0));S.data=Object.assign(S.data,d);if(S.vue==='Mes leads'&&!$('.modal'))vueMesLeads()}catch(e){}S.charge=false}
+function toastAnnuler(t,annuler){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.innerHTML=`${esc(t)} <button class="lien">Annuler</button>`;document.body.appendChild(d);
+  d.querySelector('button').onclick=()=>{annuler();d.remove()};setTimeout(()=>d.remove(),4000);return d}
+document.addEventListener('keydown',e=>{if(S.vue!=='Mes leads'||S.listeLeads||$('.modal')||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
+  const n=Number(e.key);if(n>=1&&n<=8){const b=$$('[data-res]')[n-1];if(b&&!b.disabled){e.preventDefault();b.click()}}
+  else if(e.key.toLowerCase()==='a'&&$('#tel')){e.preventDefault();$('#tel').click()}});
+function carteLead(l){const ok=l.appel.ok,rap=l.statut==='À rappeler';
+  return `<div class="appel ${ok?'':'bloque'}" style="grid-template-columns:1fr"><div class="ligne entre"><div><b style="font-size:17px">${esc((l.prenom+' '+l.nom).trim())}</b>
+  ${rap?`<span class="pill ${l.rappelDu?'p-orange':''}">📅 rappel ${esc(l.rappelLe)}</span>`:''}<br>
+  <span class="mut">${esc(l.ville)} ${esc(l.cp)} · ${esc(l.fournisseur||l.source)} ${l.dateDemande?'· demande du '+esc(String(l.dateDemande).slice(0,10))+' ':''}· essai ${l.appel.tentatives30j}/4</span>
+  ${l.notes?`<br><span class="mut">${esc(l.notes).replace(/\n/g,' · ')}</span>`:''}
+  ${!ok?`<br><span style="color:var(--rouge);font-weight:600">${esc(l.appel.raisons[0])}</span>`:''}</div>
+  ${ok?`<a class="tel" href="tel:${esc(l.telephone)}">${ico('appel').replace('<svg','<svg width="18" height="18"')} ${esc(l.telephone)}</a>`:''}</div>
+  ${ok?`<div class="chips" style="margin-top:12px">
+   <button class="chip" style="border-color:var(--vert);color:#2f7a22" data-lead="${esc(l.id)}" data-r="Intéressé">✓ Intéressé</button>
+   <button class="chip" data-lead="${esc(l.id)}" data-r="Pas de réponse">Pas de réponse</button>
+   <button class="chip" data-lead="${esc(l.id)}" data-r="Messagerie">Messagerie</button>
+   <button class="chip" data-lead="${esc(l.id)}" data-r="À rappeler">📅 À rappeler</button>
+   <button class="chip" data-lead="${esc(l.id)}" data-r="Pas intéressé">Pas intéressé</button>
+   <button class="chip" data-lead="${esc(l.id)}" data-r="Hors critères">Hors critères</button>
+   <button class="chip" data-lead="${esc(l.id)}" data-r="Faux numéro">Faux numéro</button>
+   <button class="chip" data-lead="${esc(l.id)}" data-r="Ne plus appeler">Ne plus appeler</button></div>`:''}</div>`}
+function brancherLeads(){$$('[data-lead]').forEach(b=>b.onclick=()=>{const id=b.dataset.lead,r=b.dataset.r,l=S.data.leads.find(x=>x.id===id);
+  if(r==='Intéressé')return modalInteresse(l);
+  if(r==='À rappeler')return modalRappel(l);
+  const envoyer=async()=>{b.disabled=true;try{await api('traiterLead',S.token,id,r,{});toast(r==='Pas de réponse'||r==='Messagerie'?'Noté, on réessaiera':'Lead fermé : '+r);await recharger()}catch(e){toast(e.message);b.disabled=false}};
+  RES_FIN[r]?confirmer(r+' ?','Ce lead sortira de ta liste, il n\'ira pas dans le CRM.',envoyer):envoyer()})}
+function modalRappel(l){const d=document.createElement('div');d.className='modal';const demain=new Date(Date.now()+864e5);demain.setHours(10,30,0,0);
+  const v=new Date(demain-demain.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+  d.innerHTML=`<div role="dialog" aria-modal="true"><h1>Quand rappeler ${esc(prenom(l.prenom||l.nom))} ?</h1>
+  <div class="chips" style="margin:6px 0 12px">${rappelsRapides().map(([t,d],k)=>`<button class="chip" data-rr="${k}">${t}</button>`).join('')}</div>
+  <label for="rl">Date et heure</label><input id="rl" type="datetime-local" value="${v}"><label for="rn">Note (facultatif)</label><input id="rn" placeholder="Ex : rappeler après 18 h, voir avec sa femme">
+  <div class="ligne" style="margin-top:16px"><button class="go" id="ok">Programmer le rappel</button><button class="sec" id="an">Annuler</button></div><div class="erreur" id="er" role="alert"></div></div>`;
+  document.body.appendChild(d);$('#an').onclick=()=>d.remove();
+  const loc=x=>new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+  $$('[data-rr]').forEach(b=>b.onclick=()=>{$('#rl').value=loc(rappelsRapides()[b.dataset.rr][1]);$$('[data-rr]').forEach(x=>x.classList.toggle('on',x===b))});
+  $('#ok').onclick=async()=>{$('#ok').disabled=true;try{const v=new Date($('#rl').value);if(isNaN(v))throw new Error('Choisis la date et l\'heure du rappel.');const rr=await api('traiterLead',S.token,l.id,'À rappeler',{rappelLe:v.toISOString(),note:$('#rn').value});d.remove();toast(rr&&rr.statut==='Épuisé (4 essais)'?'4e essai atteint : ce contact sort de ta liste (pas plus de 4 appels sur 30 jours)':'Rappel programmé 📅');
+    const J=S.data.jour=S.data.jour||{appels:0,joints:0,interesses:0};J.appels++;J.joints++;retirerLead(l.id);if(S.vue==='Mes leads')vueMesLeads();completerFile()}catch(e){$('#er').textContent=e.message;$('#ok').disabled=false}}}
+function rappelsRapides(){const n=new Date(),a=(h,m,j)=>{const d=new Date(n);d.setDate(d.getDate()+(j||0));d.setHours(h,m,0,0);return d};
+  const o=[['Dans 1 h',new Date(+n+36e5)],['Ce soir 18 h',a(18,0)],['Demain 10 h 30',a(10,30,1)],['Demain 18 h',a(18,0,1)]];
+  return o.filter(([,d])=>d>n).map(([t,d])=>{while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);return [t,d]})}
+function modalInteresse(l){const d=document.createElement('div');d.className='modal';
+  d.innerHTML=`<div role="dialog" aria-modal="true" style="max-width:620px"><h1>🎉 ${esc((l.prenom+' '+l.nom).trim())} est intéressé</h1><p class="mut">Complète ce que tu sais, le dossier part dans le CRM.</p>
+  <div class="grille g2" style="gap:0 14px">${champ('qp','Prénom',l.prenom)}${champ('qn','Nom',l.nom)}${champ('qa','Adresse','')}${champ('qv','Ville',l.ville)}
+  ${champ('qc','Code postal',l.cp,'text','inputmode="numeric" maxlength="5"')}${champ('qe','Email',l.email,'email')}
+  ${champ('qs','Surface chauffée (m²)','','number')}${sel('qch','Chauffage actuel','',['Fioul','Gaz','Électrique','Bois','Propane','Autre'])}
+  ${champ('qnb','Personnes au foyer','','number','inputmode="numeric"')}${champ('qr','Revenu fiscal de référence (€)','','number','inputmode="numeric"')}
+  <div><label>Profil</label><div id="qprof" class="profil"><span class="mut">rentre le revenu et les personnes</span></div></div><div></div>
+  ${sel('qpo','Propriétaire occupant','',['Oui','Non'])}${sel('qm','Maison de plus de 2 ans','',['Oui','Non'])}</div>
+  <label for="qno">Notes</label><textarea id="qno" rows="2"></textarea>
+  <div class="ligne" style="margin-top:16px"><button class="go gros" id="ok">Créer le dossier client</button><button class="sec" id="an">Annuler</button></div><div class="erreur" id="er" role="alert"></div></div>`;
+  document.body.appendChild(d);$('#an').onclick=()=>d.remove();
+  const mp=()=>{const c=profil($('#qc').value,$('#qnb').value,$('#qr').value);$('#qprof').innerHTML=c?pill(c)+(c==='rose'?' <span class="mut">reste à charge</span>':''):'<span class="mut">rentre le revenu et les personnes</span>'};
+  ['qc','qnb','qr'].forEach(k=>$('#'+k).addEventListener('input',mp));
+  $('#ok').onclick=async()=>{const q={prenom:$('#qp').value,nom:$('#qn').value,adresse:$('#qa').value,ville:$('#qv').value,cp:$('#qc').value,email:$('#qe').value,surface:$('#qs').value,chauffage:$('#qch').value,nbPersonnes:$('#qnb').value,rfr:$('#qr').value,proprietaireOccupant:$('#qpo').value,maisonPlus2ans:$('#qm').value,notes:$('#qno').value};
+    $('#ok').disabled=true;try{await api('traiterLead',S.token,l.id,'Intéressé',{client:q});d.remove();confettis();toast('Nouveau client dans le CRM 🎉');
+    const J=S.data.jour=S.data.jour||{appels:0,joints:0,interesses:0};J.appels++;J.joints++;J.interesses++;retirerLead(l.id);await recharger()}catch(e){$('#er').textContent=e.message;$('#ok').disabled=false}}}
+function vueLeadsDirection(){const L=ordreLeads(S.data.leads||[]),st=S.data.leadsStats||{},T=S.data.telepros||[],f=S.filtreLeads||'';
+  const nomT=id=>(T.find(t=>t.id===id)||{}).nom||'Non attribué';const vis=f?L.filter(l=>f==='-'?!l.teleproId:l.teleproId===f):L;
+  $('#m').innerHTML=tete('Leads','Les contacts à appeler. Seuls les intéressés deviennent des dossiers.',`<button class="go" id="imp">Importer maintenant</button>`)+`
+  <div class="grille g3" style="margin-bottom:16px"><div class="kpi"><div class="num">${(st.aAppeler||0)+(st.aRappeler||0)}</div><div class="l">en cours (${st.aRappeler||0} rappels)</div></div>
+  <div class="kpi"><div class="num" style="color:var(--vert)">${st.convertisMois||0}</div><div class="l">devenus clients ce mois</div></div>
+  <div class="kpi"><div class="num">${st.convertisMois+st.fermesMois?Math.round(st.convertisMois/(st.convertisMois+st.fermesMois)*100):0} %</div><div class="l">taux de transformation du mois</div></div></div>
+  ${carteFeuillesData(T)}
+  <div class="grille g2"><div class="carte"><h2>Par télépro</h2><table><thead><tr><th>Télépro</th><th>En cours</th><th>Clients ce mois</th><th>Fermés ce mois</th></tr></thead><tbody>
+   ${T.map(t=>{const x=(st.parTelepro||{})[t.id]||{enCours:0,convertisMois:0,fermesMois:0};return `<tr><td>${esc(t.nom)}${t.actif?'':' <span class="pill">inactif</span>'}</td><td>${x.enCours}</td><td><b>${x.convertisMois}</b></td><td>${x.fermesMois}</td></tr>`}).join('')||'<tr><td colspan="4" class="mut">Aucun télépro. Invite-les dans Équipe, rôle Télépro.</td></tr>'}</tbody></table>
+   ${st.nonAttribues?`<div class="alerte" style="margin-top:12px">${st.nonAttribues} lead(s) sans télépro. <button class="sec" id="rep">Les répartir</button></div>`:''}</div>
+  <div class="carte"><h2>Ajouter des leads</h2><p>Chaque fournisseur a son onglet dans le tableur : <b>${(S.data.ongletsImport||[]).map(esc).join(', ')||'Import'}</b>. Colle ses leads dedans, une ligne par contact. Les leads arrivent ici tout seuls (toutes les 2 minutes quand quelqu'un est connecté) et sont répartis entre les télépros. Les demandes du site sont aussi copiées dans ${(s=>s?'l\'onglet « Import – '+esc(s)+' »':'leur onglet d\'import')((S.data.reglages.sources||[]).find(x=>/^Site\s/i.test(x)))}.</p>
+   <p class="mut">Colonnes : nom, prénom, téléphone, code postal, ville, email, fournisseur, source, date de la demande, référence, notes. Seuls le nom et le téléphone sont obligatoires ; une ligne refusée (doublon, numéro faux) passe en rouge avec la raison.</p>
+   <div class="ligne"><a class="tel" style="background:var(--navy)" href="${esc(S.data.urlTableur||'#')}" target="_blank" rel="noopener">Ouvrir le tableur</a><button class="sec" id="nf">＋ Nouveau fournisseur</button></div>
+   <p class="mut" style="margin-top:12px">Répartition : <b>${S.data.reglages.repartition==='manuel'?'manuelle':'automatique, équitable'}</b> (modifiable dans Réglages).</p></div></div>
+  <div class="carte" style="margin-top:16px"><div class="ligne entre"><h2 style="margin:0">Leads en cours (${vis.length})</h2>
+   <div class="ligne"><select id="flt" style="width:auto" aria-label="Filtrer"><option value="">Tous</option><option value="-" ${f==='-'?'selected':''}>Non attribués</option>${T.map(t=>`<option value="${esc(t.id)}" ${f===t.id?'selected':''}>${esc(t.nom)}</option>`).join('')}</select>
+   <select id="att" style="width:auto" aria-label="Attribuer"><option value="">Attribuer la sélection à…</option><option value="auto">Répartir équitablement</option>${T.filter(t=>t.actif).map(t=>`<option value="${esc(t.id)}">${esc(t.nom)}</option>`).join('')}</select></div></div>
+   <div style="overflow-x:auto"><table style="margin-top:10px;min-width:640px"><thead><tr><th><input type="checkbox" id="tout" aria-label="Tout sélectionner" style="width:auto"></th><th>Contact</th><th>Origine</th><th>Statut</th><th>Télépro</th></tr></thead><tbody>
+   ${vis.map(l=>`<tr><td><input type="checkbox" class="sl" value="${esc(l.id)}" style="width:auto" aria-label="Sélectionner"></td><td><b>${esc((l.prenom+' '+l.nom).trim())}</b><br><span class="mut">${esc(l.telephone)} · ${esc(l.cp)} ${esc(l.ville)}</span></td>
+   <td>${esc(l.fournisseur||l.source)}<br><span class="mut">reçu ${esc(String(l.recu).slice(0,10))}</span></td><td>${esc(l.statut)}${l.statut==='À rappeler'?'<br><span class="mut">'+esc(l.rappelLe)+'</span>':''}<br><span class="mut">essai ${l.appel.tentatives30j}/4</span></td><td>${esc(nomT(l.teleproId))}</td></tr>`).join('')||'<tr><td colspan="5" class="mut">Aucun lead en cours.</td></tr>'}</tbody></table></div></div>`;
+  brancherTete();brancherFeuillesData();
+  $('#imp').onclick=async()=>{$('#imp').disabled=true;try{const r=await api('importerLeads',S.token);toast(`${r.importes} importé(s), ${r.refuses} refusé(s)`);await recharger()}catch(e){toast(e.message);$('#imp').disabled=false}};
+  $('#nf').onclick=()=>demander('Nom du fournisseur de leads','Un onglet « Import – nom » est créé dans le tableur.',async n=>{try{await api('ajouterFournisseur',S.token,n);toast('Onglet créé ✓');recharger()}catch(e){toast(e.message)}});
+  if($('#rep'))$('#rep').onclick=async()=>{const n=await api('attribuerLeads',S.token,'nonAttribues','auto');toast(n+' lead(s) répartis');recharger()};
+  $('#flt').onchange=e=>{S.filtreLeads=e.target.value;vueLeadsDirection()};
+  $('#tout').onchange=e=>$$('.sl').forEach(c=>c.checked=e.target.checked);
+  $('#att').onchange=async e=>{const ids=[...$$('.sl')].filter(c=>c.checked).map(c=>c.value);if(!e.target.value)return;if(!ids.length){toast('Coche d\'abord des leads');e.target.value='';return}
+    try{const n=await api('attribuerLeads',S.token,ids,e.target.value);toast(n+' lead(s) attribués');recharger()}catch(er){toast(er.message)}};
+}
+
+/* ---------- Feuilles de data : la data reste dans Google Sheets, seuls les « ✅ Installable » entrent dans le CRM ---------- */
+function carteFeuillesData(T){const F=S.data.feuillesData||[],nomT=id=>(T.find(t=>t.id===id)||{}).nom||'?';
+  return `<div class="carte" style="margin-bottom:16px"><div class="ligne entre"><h2 style="margin:0">Feuilles de data des télépros</h2><button class="sec" id="scan">Vérifier maintenant</button></div>
+  <p class="mut">La data reste dans sa feuille Google Sheets. La télépro choisit un statut sur chaque ligne (la ligne prend sa couleur toute seule). Seules les lignes <b>« ✅ Installable »</b> entrent dans le CRM, en dossier « Qualifié » à son nom ; la colonne CRM de la feuille le confirme.</p>
+  ${F.length?`<table><thead><tr><th>Feuille</th><th>Télépro</th><th></th></tr></thead><tbody>${F.map(f=>`<tr><td><a href="https://docs.google.com/spreadsheets/d/${esc(f.id)}/edit" target="_blank" rel="noopener">${esc(f.nom)}</a></td><td>${esc(nomT(f.teleproId))}</td><td><button class="sec petit" data-rf="${esc(f.id)}">Retirer</button></td></tr>`).join('')}</tbody></table>`:''}
+  <div class="grille g3" style="margin-top:12px;align-items:end"><div><label for="fdu">Lien de la feuille Google Sheets</label><input id="fdu" placeholder="https://docs.google.com/spreadsheets/d/…"></div>
+   <div><label for="fdt">Télépro</label><select id="fdt"><option value="">Choisir…</option>${T.filter(t=>t.actif).map(t=>`<option value="${esc(t.id)}">${esc(t.nom)}</option>`).join('')}</select></div>
+   <div><button class="go" id="fda">Brancher la feuille</button></div></div></div>`}
+function brancherFeuillesData(){
+  $('#fda').onclick=async()=>{const b=$('#fda');b.disabled=true;try{await api('ajouterFeuilleData',S.token,$('#fdu').value.trim(),$('#fdt').value);toast('Feuille branchée ✓ : colonnes et couleurs ajoutées');await recharger()}catch(e){toast(e.message);b.disabled=false}};
+  $('#scan').onclick=async()=>{const b=$('#scan');b.disabled=true;try{const r=await api('scannerData',S.token);toast(`${r.transferes} client(s) entré(s) dans le CRM${r.refuses?', '+r.refuses+' refusé(s)':''}`);await recharger()}catch(e){toast(e.message);b.disabled=false}};
+  $$('[data-rf]').forEach(x=>x.onclick=async()=>{try{await api('retirerFeuilleData',S.token,x.dataset.rf);toast('Feuille retirée (rien n\'est effacé dedans)');recharger()}catch(e){toast(e.message)}})}
+
+/* ---------- Poseurs, planning, fournisseurs ---------- */
+const nomPoseur=id=>((S.data.poseurs||[]).find(p=>p.id===id)||{}).nom||'';
+const nomFourn=id=>((S.data.fournisseurs||[]).find(f=>f.id===id)||{}).nom||'?';
+const eur2=n=>n===''||n==null||isNaN(Number(n))?'—':Number(n).toLocaleString('fr-FR',{maximumFractionDigits:0})+' €';
+const isoJour=x=>{const d=new Date(x);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const deFr=t=>{const m=String(t||'').match(/^(\d\d)\/(\d\d)\/(\d{4})/);return m?m[3]+'-'+m[2]+'-'+m[1]:''};
+const COUL_POSEURS=['#2563eb','#d9480f','#2f9e44','#7c3aed','#c2255c','#0c8599','#e67700','#5c7cfa'];
+const couleurPoseur=id=>{const i=(S.data.poseurs||[]).findIndex(p=>p.id===id);return i<0?'#868e96':COUL_POSEURS[i%COUL_POSEURS.length]};
+function aPoser(){const E=S.data.reglages.etapes,iD=E.indexOf('Devis signé'),iP=E.indexOf(S.data.reglages.etapePose);
+  return S.data.dossiers.filter(d=>{const i=E.indexOf(d.etape);return i>=iD&&i<iP})}
+function blocPose(d){const C=(S.data.commandes||[]).filter(c=>c.dossierId===d.id),P=(S.data.poseurs||[]).filter(p=>p.actif);
+  return `<details class="sec" open><summary>🔧 Pose et matériel</summary><div>
+   <div class="grille g3" style="gap:0 14px">${sel('poPo','Poseur',d.poseurId,P.map(p=>[p.id,p.nom]))}${champ('poJo','Jour de pose',deFr(d.datePlanifiee),'date')}${sel('poCr','Créneau',d.creneauPose||'Journée',['Matin','Après-midi','Journée'])}</div>
+   <button class="sec" id="poOk">Enregistrer la pose</button>
+   <h3 style="margin:16px 0 6px">Matériel commandé</h3>
+   ${C.length?`<table><thead><tr><th>Fournisseur</th><th>Matériel</th><th>Montant HT</th><th>Statut</th><th>Facture</th></tr></thead><tbody>${C.map(c=>`<tr><td>${esc(nomFourn(c.fournisseurId))}</td><td>${esc(c.materiel)}</td><td>${eur2(c.montantHT)}</td><td>${esc(c.statut)}</td><td>${c.factureMontant?eur2(c.factureMontant)+(c.payee?' ✓ payée':' · éch. '+esc(String(c.echeance).slice(0,10))):'—'}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">Aucune commande pour ce client.</p>'}
+   <button class="sec" id="poCmd" style="margin-top:8px">＋ Commander du matériel</button></div></details>`}
+function brancherPose(d){
+  $('#poOk').onclick=async()=>{try{await api('planifierPose',S.token,d.id,$('#poPo').value,$('#poJo').value,$('#poCr').value);toast('Pose enregistrée 📅');await recharger();ouvrir(d.id)}catch(e){toast(e.message)}};
+  $('#poCmd').onclick=()=>modalCommande({dossierId:d.id},()=>ouvrir(d.id))}
+
+/* Contrat Symphonics : la direction le prépare et le suit ici. Rien n'est envoyé à Symphonics, aucune donnée bancaire n'est demandée. */
+const SY_SUITE=['Proposé au client','Envoyé à Symphonics','Signé par le client','En service'];
+function equipDe(d){try{const e=JSON.parse(d.equipements||'{}');return e&&typeof e==='object'?e:{}}catch(e){return {}}}
+function blocContrat(d){const C=S.data.reglages.contrat,e=equipDe(d),et=d.symEtat||'',i=SY_SUITE.indexOf(et),suite=et===''?SY_SUITE[0]:i>=0&&i<SY_SUITE.length-1?SY_SUITE[i+1]:null,M=d.manqueContrat||[];
+  return `<details class="sec" id="syBloc" ${et?'open':''}><summary>⚡ Contrat Symphonics ${et?`<span class="pill ${et==='En service'?'p-vert':/^Refus/.test(et)?'p-rouge':'p-orange'}">${esc(et)}</span>`:'<span class="mut" style="font-weight:500">pas encore proposé</span>'}</summary><div>
+   ${et&&d.symDate?`<p class="mut" style="margin:0 0 6px">Depuis le ${esc(String(d.symDate).slice(0,10))}</p>`:''}
+   <div class="grille g3" style="gap:0 14px">${sel('syOf','Offre',d.symOffre,C.offres)}${champ('syPdl','Numéro du compteur (14 chiffres)',d.pdl,'text','inputmode="numeric" maxlength="20" autocomplete="off" placeholder="sur la facture d\'électricité"')}${sel('syLo','Type de logement',d.typeLogement,C.logements)}</div>
+   <div class="grille g3" id="syEq" style="gap:0 14px">${champ('syPv','Panneaux solaires (kWc)',e.pvKwc,'number','min="0" step="0.1" inputmode="decimal"')}${champ('syOn','Onduleur (marque)',e.onduleur)}${champ('syBk','Batterie (kWh)',e.batterieKwh,'number','min="0" step="0.1" inputmode="decimal"')}
+   ${champ('syBm','Batterie (marque)',e.batterieMarque)}${champ('syBa','Ballons d\'eau chaude pilotés',e.ballons,'number','min="0" max="20" step="1" inputmode="numeric"')}</div>
+   ${M.length?`<div class="alerte" id="syMq">Il manque pour l'envoi : ${esc(M.join(', '))}.</div>`:'<p style="margin:10px 0"><span class="pill p-vert" id="syMq">Fiche complète ✓</span></p>'}
+   <div class="suivante">${suite?`<button class="go gros" id="syNext" data-e="${esc(suite)}">Passer à : ${esc(suite)} →</button>`:''}
+    <label for="syEt" class="hide">Autre état du contrat</label><select id="syEt" style="width:auto"><option value="">Autre état…</option>${C.etats.filter(x=>x!==et).map(x=>`<option>${esc(x)}</option>`).join('')}${et?'<option value="—">Remettre à « pas encore proposé »</option>':''}</select></div>
+   <div class="ligne" style="margin-top:12px"><button class="sec" id="sySv">Enregistrer la fiche</button><button class="sec" id="syCp">Copier la fiche pour Symphonics</button></div>
+   <div class="erreur" id="syEr" role="alert"></div></div></details>`}
+function ficheSymphonics(d,o){const e=o.equipements||{},L=[['Offre',o.offre],['Civilité',d.civilite],['Prénom',d.prenom],['Nom',d.nom],['Téléphone',d.telephone],['Email',d.email],['Adresse',d.adresse],['Code postal',d.cp],['Ville',d.ville],
+   ['Numéro du compteur',o.pdl],['Type de logement',o.typeLogement],['Chauffage',d.datePose?'Pompe à chaleur (posée le '+String(d.datePose).slice(0,10)+')':d.chauffage],['Surface',d.surface?d.surface+' m²':''],
+   ['Panneaux solaires',e.pvKwc?String(e.pvKwc).replace('.',',')+' kWc':''],['Onduleur',e.onduleur],['Batterie',e.batterieKwh?String(e.batterieKwh).replace('.',',')+' kWh'+(e.batterieMarque?' · '+e.batterieMarque:''):''],['Ballons d\'eau chaude pilotés',e.ballons]];
+  return L.filter(x=>x[1]!==undefined&&x[1]!==null&&String(x[1]).trim()!=='').map(x=>x[0]+' : '+x[1]).join('\n')}
+function brancherContrat(d){const surplus=()=>/surplus/i.test($('#syOf').value),montrer=()=>{$('#syEq').style.display=surplus()?'':'none'};$('#syOf').addEventListener('change',montrer);montrer();
+  const lire=()=>{const o={offre:$('#syOf').value,pdl:$('#syPdl').value.trim(),typeLogement:$('#syLo').value};
+    if(surplus())o.equipements={pvKwc:$('#syPv').value,onduleur:$('#syOn').value,batterieKwh:$('#syBk').value,batterieMarque:$('#syBm').value,ballons:$('#syBa').value};return o};
+  const envoyer=async(etat,message)=>{const o=lire();if(etat!==undefined)o.etat=etat;$('#syEr').textContent='';
+    try{await api('suivreContrat',S.token,d.id,o);toast(message);await recharger();ouvrir(d.id)}catch(e){if($('#syEr'))$('#syEr').textContent=e.message;else toast(e.message)}};
+  $('#sySv').onclick=()=>envoyer(undefined,'Fiche du contrat enregistrée ✓');
+  if($('#syNext'))$('#syNext').onclick=()=>envoyer($('#syNext').dataset.e,'Contrat : '+$('#syNext').dataset.e);
+  $('#syEt').onchange=ev=>{const v=ev.target.value;if(v)envoyer(v==='—'?'':v,v==='—'?'Contrat remis à zéro':'Contrat : '+v)};
+  $('#syCp').onclick=async()=>{const t=ficheSymphonics(d,lire());try{await navigator.clipboard.writeText(t);toast('Fiche copiée ✓')}catch(e){$('#syEr').textContent='La copie n\'est pas possible sur cet appareil.'}}}
+
+/* ---------- Devis (direction) : catalogue, accords avec les délégataires, devis dans la fiche. Tout le calcul est fait par le serveur. ---------- */
+const eurc=n=>n===''||n==null||isNaN(Number(n))?'—':Number(n).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const frn=n=>n===''||n==null?'':String(n).replace('.',',');
+const CAT_NOMS={bleu:'Très modestes',jaune:'Modestes',violet:'Intermédiaires',rose:'Autres ménages'};
+const DV_SUITE=['Brouillon','Envoyé au client','Signé'];
+const pillDevis=e=>`<span class="pill ${e==='Signé'?'p-vert':e==='Refusé'?'p-rouge':e==='Brouillon'?'':'p-orange'}">${esc(e)}</span>`;
+function vueCatalogue(){const G=S.data.reglages.devis;
+  if(!G){$('#m').innerHTML=tete('Catalogue','')+'<div class="carte"><p class="mut">Le serveur du CRM n\'est pas encore à jour : le catalogue arrive avec la prochaine mise en ligne.</p></div>';brancherTete();return}
+  const C=S.data.catalogue||[],A=S.data.accords||[],tous=S.filtreCat==='tous',vis=C.filter(p=>tous||p.actif);
+  $('#m').innerHTML=tete('Catalogue','Tes produits, tes forfaits et tes accords avec les délégataires. Les devis se remplissent avec.',`<button class="go" id="np">＋ Nouveau produit</button>`)+`
+  <div class="carte"><div class="ligne entre"><h2 style="margin:0">Produits et forfaits</h2><select id="fcat" style="width:auto" aria-label="Filtre"><option value="actifs">Actifs</option><option value="tous" ${tous?'selected':''}>Tous</option></select></div>
+   <div style="overflow-x:auto"><table style="margin-top:10px;min-width:640px"><thead><tr><th>Référence</th><th>Type</th><th>Opération CEE</th><th>Prix TTC</th><th>TVA</th><th></th></tr></thead><tbody>
+   ${vis.map(p=>`<tr><td><b>${esc(p.reference)}</b>${p.actif?'':' <span class="pill p-rouge">retiré</span>'}${p.marque?'<br><span class="mut">'+esc(p.marque)+'</span>':''}</td><td>${esc(p.type)}</td><td>${p.operation?`<span class="pill">${esc(p.operation)}</span>`:'—'}</td><td>${eurc(p.prixTTC)}</td><td>${frn(p.tva)} %</td><td><button class="sec petit" data-prod="${esc(p.id)}">Modifier</button></td></tr>`).join('')||'<tr><td colspan="6" class="mut">Aucun produit pour l\'instant. Commence par ta pompe à chaleur et ton forfait de pose.</td></tr>'}</tbody></table></div></div>
+  <div class="carte" style="margin-top:16px"><div class="ligne entre"><h2 style="margin:0">Accords avec les délégataires</h2><button class="sec" id="na">＋ Nouvel accord</button></div>
+   <p class="mut">Le taux est en € par MWh cumac, pour chaque catégorie de revenus. La prime de chaque devis en dépend.</p>
+   <div style="overflow-x:auto"><table style="min-width:640px"><thead><tr><th>Accord</th>${Object.values(CAT_NOMS).map(n=>`<th>${n}</th>`).join('')}<th></th></tr></thead><tbody>
+   ${A.map(a=>`<tr><td><b>${esc(a.nom)}</b>${a.actif?'':' <span class="pill p-rouge">retiré</span>'}${a.delegataire?'<br><span class="mut">'+esc(a.delegataire)+'</span>':''}</td>${Object.keys(CAT_NOMS).map(c=>`<td>${a.taux[c]?frn(a.taux[c])+' €':'—'}</td>`).join('')}<td><button class="sec petit" data-acc="${esc(a.id)}">Modifier</button></td></tr>`).join('')||'<tr><td colspan="6" class="mut">Aucun accord pour l\'instant. Sans accord, le devis ne calcule pas la prime.</td></tr>'}</tbody></table></div></div>`;
+  brancherTete();$('#np').onclick=()=>modalProduit({type:'Produit',tva:5.5,fiche:{},actif:true});$('#na').onclick=()=>modalAccord({taux:{},primeMax:{},actif:true});
+  $('#fcat').onchange=e=>{S.filtreCat=e.target.value;vueCatalogue()};
+  $$('[data-prod]').forEach(b=>b.onclick=()=>modalProduit(C.find(p=>p.id===b.dataset.prod)));$$('[data-acc]').forEach(b=>b.onclick=()=>modalAccord(A.find(a=>a.id===b.dataset.acc)))}
+function modalProduit(p){const G=S.data.reglages.devis,f=p.fiche||{},m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="tpr" style="max-width:720px"><h1 id="tpr">${p.id?esc(p.reference):'Nouveau produit'}</h1>
+   <div class="grille g3" style="gap:0 14px">${sel('prT','Type',p.type,['Produit','Prestation'])}${champ('prR','Référence',p.reference)}${champ('prM','Marque',p.marque)}
+   ${champ('prC','Catégorie',p.categorie,'text','placeholder="ex : Pompe à chaleur"')}${champ('prP','Prix TTC (€)',p.prixTTC,'number','min="0" step="0.01" inputmode="decimal"')}${sel('prV','TVA (%)',p.tva,G.tva.map(t=>[t,frn(t)+' %']))}
+   ${champ('prO','Opération CEE',p.operation,'text','placeholder="ex : BAR-TH-171" autocapitalize="characters"')}${champ('prU','Unité',p.unite,'text','placeholder="unité, m², forfait…"')}${p.id?sel('prA','Au catalogue',p.actif?'Oui':'Non',['Oui','Non']):'<div></div>'}</div>
+   <label for="prD">Description (écrite sur le devis)</label><textarea id="prD" rows="4">${esc(p.description)}</textarea>
+   <details class="sec" id="prFiche" ${p.operation==='BAR-TH-171'?'open':''}><summary>🌡️ Fiche technique de la pompe à chaleur</summary><div>
+    <p class="mut" style="margin-top:0">Ces chiffres servent au calcul de la prime et s'écrivent tout seuls sur le devis. Ils sont sur la fiche produit du fabricant.</p>
+    <div class="grille g3" style="gap:0 14px">${champ('prE35','Etas à 35 °C (%)',f.etas35,'number','min="0" step="1"')}${champ('prE55','Etas à 55 °C (%)',f.etas55,'number','min="0" step="1"')}${champ('prPu','Puissance (kW)',f.puissanceKw,'number','min="0" step="0.1"')}
+    ${champ('prS35','SCOP à 35 °C',f.scop35,'number','min="0" step="0.01"')}${champ('prS55','SCOP à 55 °C',f.scop55,'number','min="0" step="0.01"')}${sel('prUs','Usage',f.usage,G.usages)}
+    ${champ('prEp','Numéro EPREL',f.eprel,'text','inputmode="numeric"')}${champ('prAg','Numéro d\'agrément',f.agrement)}${champ('prFl','Fluide',f.fluide)}
+    ${champ('prRm','Régulateur : marque',f.regulateurMarque)}${champ('prRr','Régulateur : référence',f.regulateurRef)}${sel('prRc','Régulateur : classe',f.regulateurClasse,G.classes)}</div></div></details>
+   <div class="ligne" style="margin-top:16px"><button class="go gros" id="ok">Enregistrer</button><button class="sec" id="an">Annuler</button></div><div class="erreur" id="er" role="alert"></div></div>`;
+  document.body.appendChild(m);$('#an').onclick=()=>m.remove();
+  $('#prO').addEventListener('input',()=>{if($('#prO').value.trim().toUpperCase()==='BAR-TH-171')$('#prFiche').open=true});
+  $('#ok').onclick=async()=>{const v=k=>$('#'+k).value;try{await api('enregistrerProduit',S.token,{id:p.id,type:v('prT'),reference:v('prR'),marque:v('prM'),categorie:v('prC'),prixTTC:v('prP'),tva:v('prV'),operation:v('prO'),unite:v('prU'),description:v('prD'),actif:p.id?v('prA')==='Oui':true,
+    fiche:{etas35:v('prE35'),etas55:v('prE55'),puissanceKw:v('prPu'),scop35:v('prS35'),scop55:v('prS55'),usage:v('prUs'),eprel:v('prEp'),agrement:v('prAg'),fluide:v('prFl'),regulateurMarque:v('prRm'),regulateurRef:v('prRr'),regulateurClasse:v('prRc')}});m.remove();toast('Catalogue enregistré ✓');await recharger()}catch(e){$('#er').textContent=e.message}}}
+function modalAccord(a){const m=document.createElement('div');m.className='modal';const K=Object.keys(CAT_NOMS);
+  m.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="tac" style="max-width:640px"><h1 id="tac">${a.id?esc(a.nom):'Nouvel accord'}</h1>
+   <div class="grille g2" style="gap:0 14px">${champ('acN','Nom de l\'accord',a.nom)}${champ('acD','Délégataire (écrit sur le devis)',a.delegataire)}</div>
+   <h3 style="margin:14px 0 0">Taux, en € par MWh cumac</h3><div class="grille g2" style="gap:0 14px">${K.map(c=>champ('acT_'+c,CAT_NOMS[c],a.taux[c]||'','number','min="0" step="0.01" inputmode="decimal"')).join('')}</div>
+   <h3 style="margin:14px 0 0">Prime maximum, en € (vide = pas de limite)</h3><div class="grille g2" style="gap:0 14px">${K.map(c=>champ('acM_'+c,CAT_NOMS[c],a.primeMax[c]||'','number','min="0" step="1" inputmode="decimal"')).join('')}</div>
+   ${champ('acNo','Notes',a.notes)}${a.id?sel('acA','Utilisable dans les devis',a.actif?'Oui':'Non',['Oui','Non']):''}
+   <div class="ligne" style="margin-top:16px"><button class="go gros" id="ok">Enregistrer</button><button class="sec" id="an">Annuler</button></div><div class="erreur" id="er" role="alert"></div></div>`;
+  document.body.appendChild(m);$('#an').onclick=()=>m.remove();
+  $('#ok').onclick=async()=>{const o=p=>{const r={};K.forEach(c=>r[c]=$('#'+p+c).value);return r};
+    try{await api('enregistrerAccord',S.token,{id:a.id,nom:$('#acN').value,delegataire:$('#acD').value,taux:o('acT_'),primeMax:o('acM_'),notes:$('#acNo').value,actif:a.id?$('#acA').value==='Oui':true});m.remove();toast('Accord enregistré ✓');await recharger()}catch(e){$('#er').textContent=e.message}}}
+
+function blocDevis(d){const V=(S.data.devis||[]).filter(v=>v.dossierId===d.id);
+  return `<details class="sec" id="dvBloc" ${V.length?'open':''}><summary>🧾 Devis ${V.length?`<span class="pill">${V.length}</span>`:'<span class="mut" style="font-weight:500">aucun pour l\'instant</span>'}</summary><div>
+   ${V.length?`<div style="overflow-x:auto"><table style="min-width:520px"><thead><tr><th>Numéro</th><th>État</th><th>Total TTC</th><th>Prime CEE</th><th>Reste à payer</th><th></th></tr></thead><tbody>${V.map(v=>`<tr><td><b>${esc(v.numero)}</b><br><span class="mut">${esc(v.date)}</span></td><td>${pillDevis(v.etat)}</td><td>${eurc(v.totalTTC)}</td><td>${v.prime?eurc(v.prime):'—'}</td><td><b>${eurc(v.resteAPayer)}</b></td><td><button class="sec petit" data-dv="${esc(v.id)}">Ouvrir</button></td></tr>`).join('')}</tbody></table></div>`:''}
+   <button class="${V.length?'sec':'go gros'}" id="dvNew" style="margin-top:10px">＋ Nouveau devis</button></div></details>`}
+function brancherDevis(d){$('#dvNew').onclick=()=>modalDevis(d,null);$$('[data-dv]').forEach(b=>b.onclick=()=>modalDevis(d,b.dataset.dv))}
+async function modalDevis(d,id){let v=null;if(id){try{v=await api('lireDevis',S.token,id)}catch(e){return toast(e.message)}}
+  if(!id&&!(S.data.catalogue||[]).some(p=>p.actif))return toast('Ton catalogue est vide : ajoute d\'abord tes produits dans le menu « Catalogue ».');
+  const C=(S.data.catalogue||[]),A=(S.data.accords||[]).filter(a=>a.actif||(v&&a.id===v.accordId)),m=document.createElement('div');m.className='modal';m.id='dvModal';document.body.appendChild(m);
+  const optCat=cur=>`<option value="">Choisir…</option>`+['Produit','Prestation'].map(t=>`<optgroup label="${t==='Produit'?'Produits':'Forfaits et prestations'}">${C.filter(p=>p.type===t&&(p.actif||p.id===cur)).map(p=>`<option value="${esc(p.id)}" ${p.id===cur?'selected':''}>${esc(p.reference)}${p.prixTTC?' · '+eurc(p.prixTTC):''}</option>`).join('')}</optgroup>`).join('');
+  const ligne=(l,i)=>`<div class="dvL ligne" style="align-items:flex-end;gap:8px;margin-bottom:8px;flex-wrap:nowrap"><div style="flex:1;min-width:0"><label for="dvC${i}" class="${i?'hide':''}">Produit ou forfait</label><select id="dvC${i}" class="dvC" aria-label="Produit ou forfait">${optCat(l.catalogueId)}</select></div>
+    <div style="width:74px"><label for="dvQ${i}" class="${i?'hide':''}">Qté</label><input id="dvQ${i}" class="dvQ" type="number" min="0" step="0.01" value="${esc(l.quantite==null?1:l.quantite)}" aria-label="Quantité"></div>
+    <div style="width:112px"><label for="dvP${i}" class="${i?'hide':''}">Prix TTC</label><input id="dvP${i}" class="dvP" type="number" min="0" step="0.01" value="${esc(l.prixTTC==null?'':l.prixTTC)}" placeholder="catalogue" aria-label="Prix TTC"></div>
+    <button class="sec petit dvX" aria-label="Retirer la ligne" style="margin-bottom:10px">✕</button></div>`;
+  const dessinerDevis=()=>{const brouillon=!v||v.etat==='Brouillon',c=v?v.calcul:null,cee=c&&c.cee,i=v?DV_SUITE.indexOf(v.etat):-1,suite=v&&i>=0&&i<DV_SUITE.length-1?DV_SUITE[i+1]:null;
+    const L=v?v.lignes:[{quantite:1}];
+    m.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="tdv" style="max-width:780px"><div class="ligne entre"><h1 id="tdv" style="margin:0">${v?'Devis '+esc(v.numero):'Nouveau devis'}</h1>${v?pillDevis(v.etat):''}</div>
+     <p class="mut" style="margin:4px 0 14px">${esc((d.prenom+' '+d.nom).trim())} · ${esc(d.ville)} ${esc(d.cp)}</p>
+     ${brouillon?`<div id="dvLignes">${L.map(ligne).join('')}</div><button class="sec petit" id="dvAdd">＋ Ajouter une ligne</button>
+      <div class="grille g2" style="gap:0 14px;margin-top:12px">${sel('dvAc','Accord avec le délégataire',v?v.accordId:(A.length===1?A[0].id:''),A.map(a=>[a.id,a.nom]))}${champ('dvNo','Note écrite sur le devis',v?v.notes:'')}</div>
+      <details class="sec"><summary>🏠 Logement et Coup de pouce <span class="mut" style="font-weight:500">rempli tout seul, à corriger si besoin</span></summary><div><div class="grille g2" style="gap:0 14px">
+       ${sel('dvLo','Type de logement',cee?cee.logement:(d.typeLogement||'Maison'),S.data.reglages.contrat?S.data.reglages.contrat.logements:['Maison','Appartement'])}${champ('dvSu','Surface chauffée par la pompe (m²)',cee?cee.surface:d.surface,'number','min="0" step="1"')}
+       ${sel('dvAp','Émetteurs',cee?cee.application:'',[['basse','Plancher chauffant (basse température)'],['moyenne','Radiateurs (moyenne ou haute température)']])}${sel('dvCp','Remplace une chaudière au fioul, au gaz ou au charbon',cee?(cee.demande?'true':'false'):'',[['true','Oui'],['false','Non']])}</div></div></details>
+      <div class="ligne" style="margin-top:14px"><button class="go gros" id="dvSv">${v?'Enregistrer et recalculer':'Calculer le devis'}</button><button class="sec" id="dvFe">Fermer</button></div>`
+     :`<table><thead><tr><th>Détail</th><th>Qté</th><th>Total TTC</th></tr></thead><tbody>${L.map(l=>`<tr><td><b>${esc(l.reference)}</b></td><td>${frn(l.quantite)}</td><td>${eurc(l.totalTTC)}</td></tr>`).join('')}</tbody></table>
+      <p class="mut">Ce devis n'est plus un brouillon : pour le modifier, remets-le en brouillon avec « Autre état… ».</p>`}
+     <div class="erreur" id="dvEr" role="alert"></div>
+     ${v?`<div class="grille g3" style="margin-top:16px;gap:10px"><div class="kpi"><div class="num" id="dvTtc" style="font-size:24px;white-space:nowrap">${eurc(v.totalTTC)}</div><div class="l">total TTC</div></div><div class="kpi"><div class="num" id="dvPrime" style="color:#2f7a22;font-size:24px;white-space:nowrap">${v.prime?'− '+eurc(v.prime):'—'}</div><div class="l">prime CEE${cee&&cee.kwhCumac?' · '+Number(cee.kwhCumac).toLocaleString('fr-FR')+' kWh cumac':''}</div></div><div class="kpi"><div class="num" id="dvReste" style="font-size:24px;white-space:nowrap">${eurc(v.resteAPayer)}</div><div class="l">reste à payer</div></div></div>
+      ${cee&&cee.kwhCumac?`<p class="mut" id="dvDetail" style="margin:8px 0 0">Catégorie de revenus : ${esc((CAT_NOMS[c.categorie]||'').toLowerCase())} · zone ${esc(cee.zone)} · fiche ${Number(cee.fiche).toLocaleString('fr-FR')} kWh cumac${cee.coupDePouce?' · Coup de pouce × '+frn(cee.coef)+(cee.forfait?' + '+Number(cee.forfait).toLocaleString('fr-FR'):'')+(cee.plafonne?' (plafonné)':''):' · sans Coup de pouce'}${c.taux?' · '+frn(c.taux)+' € par MWh cumac':''}</p>`:''}
+      ${v.alertes.map(a=>`<div class="alerte dvAl">${esc(a)}</div>`).join('')}
+      ${v.bloquants.length?`<div class="alerte rouge" id="dvBl">Avant de l'envoyer, il manque : ${esc(v.bloquants.join(', '))}.</div>`:''}
+      <div class="suivante">${suite?`<button class="go gros" id="dvNext" data-e="${esc(suite)}">Passer à : ${esc(suite)} →</button>`:''}<label for="dvEt" class="hide">Autre état du devis</label><select id="dvEt" style="width:auto"><option value="">Autre état…</option>${S.data.reglages.devis.etats.filter(e=>e!==v.etat).map(e=>`<option>${esc(e)}</option>`).join('')}</select></div>
+      <div class="ligne" style="margin-top:12px"><button class="sec" id="dvVoir">Voir le devis</button><button class="sec" id="dvPdf">Télécharger le PDF</button>${brouillon?'':'<button class="sec" id="dvFe">Fermer</button>'}</div>`:''}</div>`;
+    brancher()};
+  const lire=()=>({id:v?v.id:undefined,dossierId:d.id,accordId:$('#dvAc').value,notes:$('#dvNo').value,logement:$('#dvLo').value,surface:$('#dvSu').value,application:$('#dvAp').value,coupDePouce:$('#dvCp').value===''?undefined:$('#dvCp').value==='true',
+    lignes:[...m.querySelectorAll('.dvL')].map(x=>({catalogueId:x.querySelector('.dvC').value,quantite:x.querySelector('.dvQ').value,prixTTC:x.querySelector('.dvP').value})).filter(l=>l.catalogueId)});
+  const erreur=t=>{if($('#dvEr'))$('#dvEr').textContent=t;else toast(t)};
+  const apres=async(r,message)=>{v=r;toast(message);await recharger();ouvrir(d.id);dessinerDevis()};
+  const brancher=()=>{$$('#dvModal #dvFe').forEach(b=>b.onclick=()=>m.remove());
+    if($('#dvAdd'))$('#dvAdd').onclick=()=>{const n=m.querySelectorAll('.dvL').length;if(n>=15)return erreur('15 lignes au plus par devis.');$('#dvLignes').insertAdjacentHTML('beforeend',ligne({quantite:1},n));brancherLignes()};
+    brancherLignes();
+    if($('#dvSv'))$('#dvSv').onclick=async()=>{erreur('');$('#dvSv').disabled=true;try{await apres(await api('enregistrerDevis',S.token,lire()),'Devis calculé ✓')}catch(e){erreur(e.message);if($('#dvSv'))$('#dvSv').disabled=false}};
+    const etat=async e=>{erreur('');try{await apres(await api('etatDevis',S.token,v.id,e),'Devis : '+e)}catch(er){erreur(er.message)}};
+    if($('#dvNext'))$('#dvNext').onclick=()=>etat($('#dvNext').dataset.e);if($('#dvEt'))$('#dvEt').onchange=e=>{if(e.target.value)etat(e.target.value)};
+    if($('#dvVoir'))$('#dvVoir').onclick=()=>voirDevis(v.id);
+    if($('#dvPdf'))$('#dvPdf').onclick=async()=>{toast('Préparation du PDF…');try{const r=await api('pdfDevis',S.token,v.id);const a=document.createElement('a');a.href=`data:${r.type};base64,${r.base64}`;a.download=r.nom;a.click()}catch(e){erreur('Le PDF n\'a pas pu être préparé. Utilise « Voir le devis » puis « Imprimer ».')}}};
+  const brancherLignes=()=>m.querySelectorAll('.dvX').forEach(b=>b.onclick=()=>{if(m.querySelectorAll('.dvL').length>1)b.closest('.dvL').remove();else{const x=b.closest('.dvL');x.querySelector('.dvC').value='';x.querySelector('.dvP').value=''}});
+  dessinerDevis()}
+/* Logo et tampon signé : l'écran enlève les marges vides de l'image et la réduit avant de l'envoyer ; le serveur la range dans le Drive privé de la société. */
+async function imageNette(f,hMax){const src=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.onerror=()=>ko(new Error('Fichier illisible.'));r.readAsDataURL(f)});
+  const im=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error('Ce fichier n\'est pas une image lisible (PNG ou JPEG).'));i.src=src});
+  const k0=Math.min(1,2000/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*k0));c.height=Math.max(1,Math.round(im.naturalHeight*k0));
+  const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);const D=x.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;
+  for(let Y=0;Y<c.height;Y++)for(let X=0;X<c.width;X++)if(D[(Y*c.width+X)*4+3]>8){if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}
+  if(x1<0)throw new Error('Cette image est vide.');
+  const w=x1-x0+1,h=y1-y0+1,k=Math.min(1,hMax/h),o=document.createElement('canvas');o.width=Math.max(1,Math.round(w*k));o.height=Math.max(1,Math.round(h*k));
+  const g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,x0,y0,w,h,0,0,o.width,o.height);return o.toDataURL('image/png').split(',')[1]}
+function brancherVisuels(){const montrer=(k,img)=>{const z=$('#vs_'+k);if(z)z.innerHTML=img?`<img src="${esc(img)}" alt="" style="max-height:100px;max-width:100%">`:'Aucune image'};
+  api('lireVisuels',S.token).then(r=>{montrer('logo',r.logoImage);montrer('tampon',r.tamponImage)}).catch(()=>{montrer('logo','');montrer('tampon','')});
+  $$('[data-vs]').forEach(b=>b.onclick=()=>$('#vsf_'+b.dataset.vs).click());
+  ['logo','tampon'].forEach(k=>{$('#vsf_'+k).onchange=async e=>{const f=e.target.files[0];if(!f)return;$('#vsEr').textContent='';
+    try{const b64=await imageNette(f,k==='logo'?400:320);if(b64.length>400000)throw new Error('Image trop lourde, même réduite : choisis-en une plus simple.');
+      toast('Envoi de l\'image…');await api('enregistrerVisuel',S.token,k,'image/png',b64);S.regDevis=true;toast(k==='logo'?'Logo enregistré ✓':'Tampon signé enregistré ✓');await recharger()}catch(er){if($('#vsEr'))$('#vsEr').textContent=er.message;else toast(er.message)}}});
+  $$('[data-vsx]').forEach(b=>b.onclick=async()=>{try{await api('enregistrerVisuel',S.token,b.dataset.vsx);S.regDevis=true;toast('Image retirée');await recharger()}catch(er){$('#vsEr').textContent=er.message}})}
+async function voirDevis(id){let r;try{r=await api('documentDevis',S.token,id)}catch(e){return toast(e.message)}
+  const m=document.createElement('div');m.className='modal apercu';m.innerHTML=`<div role="dialog" aria-modal="true" aria-label="Devis ${esc(r.numero)}" style="max-width:880px;padding:0"><div class="ligne entre noprint" style="padding:14px 18px;border-bottom:1px solid var(--trait)"><b>Devis ${esc(r.numero)}</b><div class="ligne"><button class="go" id="apI">Imprimer ou enregistrer en PDF</button><button class="sec" id="apF">Fermer</button></div></div><div id="apDoc"></div></div>`;
+  document.body.appendChild(m);$('#apDoc').innerHTML=r.html;$('#apF').onclick=()=>m.remove();$('#apI').onclick=()=>window.print();m.onclick=e=>{if(e.target===m)m.remove()}}
+
+/* Carte : le code postal est placé grâce à la base Adresse de l'État (api-adresse.data.gouv.fr), mis en cache dans le navigateur. */
+let LEAFLET=null;
+function chargerLeaflet(){if(window.L)return Promise.resolve();if(LEAFLET)return LEAFLET;
+  LEAFLET=new Promise((ok,ko)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);
+    const j=document.createElement('script');j.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';j.onload=ok;j.onerror=()=>ko(new Error('Carte indisponible'));document.head.appendChild(j)});return LEAFLET}
+const GEO=(()=>{try{return JSON.parse(localStorage.getItem(CLE+'_geo')||'{}')}catch(e){return {}}})();
+async function geo(cp,ville){const k=(cp||'')+'|'+(ville||'').toLowerCase();if(GEO[k])return GEO[k];if(!/^\d{5}$/.test(String(cp)))return null;
+  try{const r=await fetch('https://api-adresse.data.gouv.fr/search/?type=municipality&limit=1&q='+encodeURIComponent((ville||'')+' '+cp)+'&postcode='+cp,{credentials:'omit'});const j=await r.json();const f=j.features&&j.features[0];
+    if(!f)return null;GEO[k]=[f.geometry.coordinates[1],f.geometry.coordinates[0]];try{localStorage.setItem(CLE+'_geo',JSON.stringify(GEO))}catch(e){}return GEO[k]}catch(e){return null}}
+function lundi(x){const d=new Date(x);d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d}
+function vuePlanning(){S.semaine=S.semaine||lundi(new Date());const L0=S.semaine,J=[0,1,2,3,4,5].map(i=>{const d=new Date(L0);d.setDate(d.getDate()+i);return d});
+  const P=(S.data.poseurs||[]),A=aPoser(),cle=x=>isoJour(x),planif=A.filter(d=>d.datePlanifiee&&J.some(j=>cle(j)===deFr(d.datePlanifiee))),reste=A.filter(d=>!d.datePlanifiee||!d.poseurId);
+  const fmtJ=d=>d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});
+  $('#m').innerHTML=tete('Planning des poses',`Semaine du ${L0.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}`,`<div class="ligne"><button class="sec" id="sp">‹</button><button class="sec" id="sa">Cette semaine</button><button class="sec" id="ss">›</button></div>`)+`
+  <div class="grille g2 planning"><div class="carte" style="padding:0;overflow:hidden"><div id="carte" style="height:460px"></div></div>
+   <div class="carte"><h2>À planifier (${reste.length})</h2><p class="mut">Clients au devis signé sans poseur ou sans date. Clique sur un point de la carte ou sur un nom.</p>
+    <div class="aplan">${reste.map(d=>`<button class="ligne-pl" data-pl="${esc(d.id)}"><b>${esc((d.prenom+' '+d.nom).trim())}</b> <span class="mut">${esc(d.cp)} ${esc(d.ville)}</span> ${pill(d.couleur)}</button>`).join('')||'<p class="mut">Rien à planifier 👌</p>'}</div></div></div>
+  <div class="carte" style="margin-top:16px;overflow-x:auto"><h2>Semaine par poseur</h2><table class="semaine"><thead><tr><th>Poseur</th>${J.map(j=>`<th>${fmtJ(j)}</th>`).join('')}</tr></thead><tbody>
+   ${P.filter(p=>p.actif).map(p=>`<tr><td><span class="pt" style="background:${couleurPoseur(p.id)}"></span><b>${esc(p.nom)}</b><br><span class="mut">${esc(p.zone||'')}</span></td>${J.map(j=>`<td>${planif.filter(d=>d.poseurId===p.id&&deFr(d.datePlanifiee)===cle(j)).map(d=>`<button class="pose" data-pl="${esc(d.id)}" style="border-left-color:${couleurPoseur(p.id)}">${esc(d.nom)}<br><span class="mut">${esc(d.cp)} · ${esc(d.creneauPose||'')}</span></button>`).join('')}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="7" class="mut">Ajoute tes poseurs ci-dessous.</td></tr>`}
+  </tbody></table></div>
+  <div class="carte" style="margin-top:16px"><div class="ligne entre"><h2 style="margin:0">Poseurs</h2><button class="go" id="np">＋ Ajouter un poseur</button></div>
+   <table style="margin-top:10px"><thead><tr><th>Poseur</th><th>Téléphone</th><th>Zone</th><th>RGE</th><th>Tarif pose</th><th></th></tr></thead><tbody>
+   ${P.map(p=>`<tr><td><span class="pt" style="background:${couleurPoseur(p.id)}"></span><b>${esc(p.nom)}</b>${p.societe?'<br><span class="mut">'+esc(p.societe)+'</span>':''}${p.actif?'':' <span class="pill">inactif</span>'}</td><td>${esc(p.telephone)}</td><td>${esc(p.zone)}</td><td>${esc(p.rge)}</td><td>${eur2(p.tarifPose)}</td><td><button class="sec petit" data-ep="${esc(p.id)}">Modifier</button></td></tr>`).join('')||'<tr><td colspan="6" class="mut">Aucun poseur pour l\'instant.</td></tr>'}</tbody></table>
+   <p class="mut" style="margin-top:8px">Pour qu'un poseur voie ses chantiers et envoie ses photos : Équipe → Inviter quelqu'un → Poseur.</p></div>`;
+  brancherTete();
+  const ch=n=>{const d=new Date(S.semaine);d.setDate(d.getDate()+n);S.semaine=d;vuePlanning()};$('#sp').onclick=()=>ch(-7);$('#ss').onclick=()=>ch(7);$('#sa').onclick=()=>{S.semaine=lundi(new Date());vuePlanning()};
+  $$('[data-pl]').forEach(b=>b.onclick=()=>modalPlanifier(b.dataset.pl,J));
+  $('#np').onclick=()=>modalPoseur({});$$('[data-ep]').forEach(b=>b.onclick=()=>modalPoseur(P.find(p=>p.id===b.dataset.ep)));
+  chargerLeaflet().then(async()=>{if(!$('#carte'))return;const m=L.map('carte',{scrollWheelZoom:false}).setView([47.2,2.5],6);
+    // OpenStreetMap refuse les fonds de carte demandés sans nom de site : on l'envoie (seulement l'adresse du site, rien d'autre)
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png?r=2',{maxZoom:17,attribution:'© OpenStreetMap',referrerPolicy:'strict-origin-when-cross-origin'}).addTo(m);setTimeout(()=>m.invalidateSize(),200);
+    const pts=[];for(const d of A){const g=await geo(d.cp,d.ville);if(!g||!$('#carte'))continue;const planifie=planif.includes(d);
+      const c=L.circleMarker(g,{radius:planifie?9:7,color:'#fff',weight:2,fillColor:d.poseurId?couleurPoseur(d.poseurId):'#F39A2B',fillOpacity:.95}).addTo(m);
+      c.bindTooltip(`${esc((d.prenom+' '+d.nom).trim())} · ${esc(d.cp)}${d.poseurId?' · '+esc(nomPoseur(d.poseurId))+' '+esc(String(d.datePlanifiee).slice(0,5)):' · à planifier'}`);c.on('click',()=>modalPlanifier(d.id,J));pts.push(g)}
+    if(pts.length)m.fitBounds(pts,{padding:[30,30],maxZoom:10})}).catch(e=>{if($('#carte'))$('#carte').innerHTML='<p class="mut" style="padding:16px">Carte indisponible pour le moment.</p>'})}
+function modalPlanifier(id,J){const d=S.data.dossiers.find(x=>x.id===id),P=(S.data.poseurs||[]).filter(p=>p.actif),m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="tp"><h1 id="tp">${esc((d.prenom+' '+d.nom).trim())}</h1><p class="mut">${esc(d.adresse||'')} ${esc(d.cp)} ${esc(d.ville)} · ${esc(d.telephone)} · ${esc(d.etape)}</p>
+   <label>Poseur</label><div class="chips">${P.map(p=>`<button class="chip ${p.id===d.poseurId?'on':''}" data-p="${esc(p.id)}"><span class="pt" style="background:${couleurPoseur(p.id)}"></span>${esc(p.nom)}${p.zone?' · '+esc(p.zone):''}</button>`).join('')||'<span class="mut">Ajoute d\'abord un poseur.</span>'}</div>
+   <label style="margin-top:12px">Jour</label><div class="chips">${J.map(j=>`<button class="chip ${isoJour(j)===deFr(d.datePlanifiee)?'on':''}" data-j="${isoJour(j)}">${j.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'})}</button>`).join('')}</div>
+   ${champ('pjA','ou une autre date',deFr(d.datePlanifiee),'date')}
+   <label>Créneau</label><div class="chips">${['Matin','Après-midi','Journée'].map(c=>`<button class="chip ${c===(d.creneauPose||'Journée')?'on':''}" data-c="${c}">${c}</button>`).join('')}</div>
+   <div class="ligne" style="margin-top:18px"><button class="go gros" id="ok">Planifier</button>${d.poseurId?'<button class="danger" id="dep">Déplanifier</button>':''}<button class="sec" id="fi">Ouvrir la fiche</button><button class="sec" id="an">Annuler</button></div><div class="erreur" id="er" role="alert"></div></div>`;
+  document.body.appendChild(m);let po=d.poseurId||'',jo=deFr(d.datePlanifiee),cr=d.creneauPose||'Journée';
+  const choix=(sel,f)=>m.querySelectorAll(sel).forEach(b=>b.onclick=()=>{m.querySelectorAll(sel).forEach(x=>x.classList.toggle('on',x===b));f(b)});
+  choix('[data-p]',b=>po=b.dataset.p);choix('[data-j]',b=>{jo=b.dataset.j;$('#pjA').value=jo});choix('[data-c]',b=>cr=b.dataset.c);$('#pjA').onchange=e=>{jo=e.target.value;m.querySelectorAll('[data-j]').forEach(x=>x.classList.toggle('on',x.dataset.j===jo))};
+  $('#an').onclick=()=>m.remove();$('#fi').onclick=()=>{m.remove();ouvrir(id)};
+  const go=async(p,j,c)=>{try{await api('planifierPose',S.token,id,p,j,c);m.remove();toast(p?'Pose planifiée 📅':'Pose déplanifiée');await recharger()}catch(e){$('#er').textContent=e.message}};
+  $('#ok').onclick=()=>{if(!po||!jo){$('#er').textContent='Choisis le poseur et le jour.';return}go(po,jo,cr)};if($('#dep'))$('#dep').onclick=()=>go('','','')}
+function modalPoseur(p){const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="tpo"><h1 id="tpo">${p.id?'Modifier le poseur':'Nouveau poseur'}</h1>
+   <div class="grille g2" style="gap:0 14px">${champ('pn','Nom',p.nom)}${champ('ps','Société',p.societe)}${champ('pt','Téléphone',p.telephone,'tel')}${champ('pe','Email',p.email,'email')}
+   ${champ('pz','Zone (départements)',p.zone,'text','placeholder="27, 28, 78"')}${champ('pr','RGE (n° ou « oui »)',p.rge)}${champ('pta','Tarif par pose HT (€)',p.tarifPose,'number')}${p.id?sel('pa','Actif',p.actif?'Oui':'Non',['Oui','Non']):''}</div>
+   ${champ('pno','Notes',p.notes)}
+   <div class="ligne" style="margin-top:16px"><button class="go gros" id="ok">Enregistrer</button><button class="sec" id="an">Annuler</button></div><div class="erreur" id="er" role="alert"></div></div>`;
+  document.body.appendChild(m);$('#an').onclick=()=>m.remove();
+  $('#ok').onclick=async()=>{try{await api('enregistrerPoseur',S.token,{id:p.id,nom:$('#pn').value,societe:$('#ps').value,telephone:$('#pt').value,email:$('#pe').value,zone:$('#pz').value,rge:$('#pr').value,tarifPose:$('#pta').value,notes:$('#pno').value,actif:p.id?$('#pa').value==='Oui':true});m.remove();toast('Poseur enregistré ✓');await recharger()}catch(e){$('#er').textContent=e.message}}}
+
+function vueFournisseurs(){const F=S.data.fournisseurs||[],C=S.data.commandes||[],nomD=id=>{const d=S.data.dossiers.find(x=>x.id===id);return d?(d.prenom+' '+d.nom).trim():'?'};
+  const du=f=>C.filter(c=>c.fournisseurId===f&&c.factureMontant&&!c.payee).reduce((a,c)=>a+Number(c.factureMontant||0),0);
+  const totalDu=C.filter(c=>c.factureMontant&&!c.payee).reduce((a,c)=>a+Number(c.factureMontant||0),0),retard=C.filter(c=>c.enRetard);
+  const filtre=S.filtreCmd||'ouvertes',vis=C.filter(c=>filtre==='toutes'||(filtre==='impayees'?c.factureMontant&&!c.payee:c.statut!=='Annulée'&&!(c.payee&&c.statut==='Livrée'))).reverse();
+  $('#m').innerHTML=tete('Fournisseurs','Le matériel commandé pour chaque client et les factures à payer.',`<button class="go" id="nc">＋ Nouvelle commande</button>`)+`
+  <div class="grille g3" style="margin-bottom:16px"><div class="kpi"><div class="num">${eur2(totalDu)}</div><div class="l">factures à payer</div></div>
+   <div class="kpi"><div class="num" style="color:${retard.length?'var(--rouge)':'inherit'}">${retard.length}</div><div class="l">facture(s) en retard</div></div>
+   <div class="kpi"><div class="num">${C.filter(c=>c.statut==='Commandée').length}</div><div class="l">commande(s) en attente de livraison</div></div></div>
+  <div class="carte"><div class="ligne entre"><h2 style="margin:0">Commandes</h2><select id="fc" style="width:auto" aria-label="Filtre"><option value="ouvertes">En cours</option><option value="impayees" ${filtre==='impayees'?'selected':''}>Factures impayées</option><option value="toutes" ${filtre==='toutes'?'selected':''}>Toutes</option></select></div>
+   <div style="overflow-x:auto"><table style="margin-top:10px;min-width:720px"><thead><tr><th>Client</th><th>Fournisseur</th><th>Matériel</th><th>Montant HT</th><th>Statut</th><th>Facture</th><th>Échéance</th><th></th></tr></thead><tbody>
+   ${vis.map(c=>`<tr class="${c.enRetard?'retard':''}"><td><button class="lien" data-do="${esc(c.dossierId)}">${esc(nomD(c.dossierId))}</button></td><td>${esc(nomFourn(c.fournisseurId))}</td><td>${esc(c.materiel)}</td><td>${eur2(c.montantHT)}</td>
+    <td><select data-st="${esc(c.id)}" style="width:auto">${['À commander','Commandée','Livrée','Annulée'].map(x=>`<option ${x===c.statut?'selected':''}>${x}</option>`).join('')}</select></td>
+    <td>${c.factureMontant?eur2(c.factureMontant)+(c.factureNumero?'<br><span class="mut">n° '+esc(c.factureNumero)+'</span>':''):'—'}</td><td>${c.echeance?esc(String(c.echeance).slice(0,10)):'—'}${c.enRetard?' <span class="pill p-rouge">en retard</span>':''}</td>
+    <td class="ligne">${c.factureMontant?`<button class="${c.payee?'sec':'vert'} petit" data-pa="${esc(c.id)}">${c.payee?'Payée ✓':'Marquer payée'}</button>`:''}<button class="sec petit" data-ec="${esc(c.id)}">Modifier</button></td></tr>`).join('')||'<tr><td colspan="8" class="mut">Aucune commande.</td></tr>'}</tbody></table></div></div>
+  <div class="carte" style="margin-top:16px"><div class="ligne entre"><h2 style="margin:0">Fournisseurs</h2><button class="sec" id="nf2">＋ Ajouter un fournisseur</button></div>
+   <div style="overflow-x:auto"><table style="margin-top:10px;min-width:640px"><thead><tr><th>Fournisseur</th><th>Contact</th><th>Encours accordé</th><th>Délai de paiement</th><th>Dû aujourd'hui</th><th></th></tr></thead><tbody>
+   ${F.map(f=>{const d=du(f.id),plein=f.encours&&d>=Number(f.encours)*.9;return `<tr><td><b>${esc(f.nom)}</b>${f.actif?'':' <span class="pill">inactif</span>'}${f.notes?'<br><span class="mut">'+esc(f.notes)+'</span>':''}</td><td>${esc(f.contact)}${f.telephone?'<br>'+esc(f.telephone):''}</td><td>${eur2(f.encours)}</td><td>${f.delaiPaiement?esc(f.delaiPaiement)+' jours':'—'}</td><td>${eur2(d)}${plein?' <span class="pill p-orange">encours presque plein</span>':''}</td><td><button class="sec petit" data-ef="${esc(f.id)}">Modifier</button></td></tr>`}).join('')||'<tr><td colspan="6" class="mut">Aucun fournisseur.</td></tr>'}</tbody></table></div></div>`;
+  brancherTete();
+  $('#fc').onchange=e=>{S.filtreCmd=e.target.value;vueFournisseurs()};
+  $('#nc').onclick=()=>modalCommande({},vueFournisseurs);$('#nf2').onclick=()=>modalFournisseur({});
+  $$('[data-ef]').forEach(b=>b.onclick=()=>modalFournisseur(F.find(f=>f.id===b.dataset.ef)));
+  $$('[data-ec]').forEach(b=>b.onclick=()=>modalCommande(C.find(c=>c.id===b.dataset.ec),vueFournisseurs));
+  $$('[data-do]').forEach(b=>b.onclick=()=>ouvrir(b.dataset.do));
+  const maj=async(c,ch)=>{try{await api('enregistrerCommande',S.token,Object.assign({id:c.id,dossierId:c.dossierId,fournisseurId:c.fournisseurId},ch));toast('Enregistré ✓');await recharger()}catch(e){toast(e.message)}};
+  $$('[data-st]').forEach(x=>x.onchange=()=>maj(C.find(c=>c.id===x.dataset.st),{statut:x.value}));
+  $$('[data-pa]').forEach(x=>x.onclick=()=>{const c=C.find(c=>c.id===x.dataset.pa);maj(c,{payee:!c.payee})})}
+function modalFournisseur(f){const m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="tfo"><h1 id="tfo">${f.id?esc(f.nom):'Nouveau fournisseur'}</h1>
+   <div class="grille g2" style="gap:0 14px">${champ('fn','Nom',f.nom)}${champ('fct','Contact',f.contact)}${champ('ft','Téléphone',f.telephone,'tel')}${champ('fe','Email',f.email,'email')}
+   ${champ('fen','Encours accordé (€)',f.encours,'number')}${champ('fd','Délai de paiement (jours)',f.delaiPaiement,'number')}${champ('fco','Conditions',f.conditions,'text','placeholder="ex : 45 jours fin de mois, franco 1 500 €"')}${f.id?sel('fa','Actif',f.actif?'Oui':'Non',['Oui','Non']):''}</div>
+   ${champ('fno','Notes',f.notes)}
+   <div class="ligne" style="margin-top:16px"><button class="go gros" id="ok">Enregistrer</button><button class="sec" id="an">Annuler</button></div><div class="erreur" id="er" role="alert"></div></div>`;
+  document.body.appendChild(m);$('#an').onclick=()=>m.remove();
+  $('#ok').onclick=async()=>{try{await api('enregistrerFournisseur',S.token,{id:f.id,nom:$('#fn').value,contact:$('#fct').value,telephone:$('#ft').value,email:$('#fe').value,encours:$('#fen').value,delaiPaiement:$('#fd').value,conditions:$('#fco').value,notes:$('#fno').value,actif:f.id?$('#fa').value==='Oui':true});m.remove();toast('Fournisseur enregistré ✓');await recharger()}catch(e){$('#er').textContent=e.message}}}
+function modalCommande(c,apres){const F=(S.data.fournisseurs||[]).filter(f=>f.actif),D=c.dossierId?S.data.dossiers.filter(d=>d.id===c.dossierId):aPoser().concat(S.data.dossiers.filter(d=>d.id===c.dossierId)),m=document.createElement('div');m.className='modal';
+  m.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="tco"><h1 id="tco">${c.id?'Modifier la commande':'Commander du matériel'}</h1>
+   <div class="grille g2" style="gap:0 14px">${sel('cd','Client',c.dossierId,D.map(d=>[d.id,(d.prenom+' '+d.nom).trim()+' · '+d.cp]))}${sel('cf','Fournisseur',c.fournisseurId,F.map(f=>[f.id,f.nom]))}
+   ${champ('cm','Matériel',c.materiel,'text','placeholder="ex : PAC air/eau 11 kW + ballon"')}${champ('cmo','Montant HT (€)',c.montantHT,'number')}
+   ${champ('cfn','N° de facture',c.factureNumero)}${champ('cfm','Montant de la facture TTC (€)',c.factureMontant,'number')}${champ('ce','Échéance (vide = délai du fournisseur)',deFr(c.echeance),'date')}${sel('cs','Statut',c.statut||'À commander',['À commander','Commandée','Livrée','Annulée'])}</div>
+   ${champ('cno','Notes',c.notes)}
+   <div class="ligne" style="margin-top:16px"><button class="go gros" id="ok">Enregistrer</button><button class="sec" id="an">Annuler</button></div><div class="erreur" id="er" role="alert"></div></div>`;
+  document.body.appendChild(m);$('#an').onclick=()=>m.remove();
+  $('#ok').onclick=async()=>{try{const x={id:c.id,dossierId:$('#cd').value,fournisseurId:$('#cf').value,materiel:$('#cm').value,montantHT:$('#cmo').value,factureNumero:$('#cfn').value,factureMontant:$('#cfm').value,statut:$('#cs').value,notes:$('#cno').value};if($('#ce').value)x.echeance=$('#ce').value;
+    await api('enregistrerCommande',S.token,x);m.remove();toast('Commande enregistrée ✓');await recharger();if(apres&&S.vue!=='Fournisseurs')apres()}catch(e){$('#er').textContent=e.message}}}
+
+/* Photos de chantier horodatées et géolocalisées */
+const posteNom=id=>((S.data.reglages.photosPose||[]).find(x=>x.id===id)||{}).nom||'';
+function photosFaites(d){let P={};try{P=JSON.parse(d.pieces||'{}')}catch(e){}const m={};['photosAvant','photosApres'].forEach(k=>((P[k]&&P[k].photos)||[]).forEach(x=>{if(x.lat&&x.poste){(m[x.poste]=m[x.poste]||[]).push(x)}}));return m}
+const IMAGE_LISIBLE=/^image\/(jpeg|png|webp|gif)$/;
+function etatGps(ph){return ph.lat?(ph.distanceM!==''&&ph.distanceM!=null?(Number(ph.distanceM)>500?'<b style="color:var(--rouge)">⚠️ à '+esc(ph.distanceM)+' m du chantier</b>':'✓ sur le chantier ('+esc(ph.distanceM)+' m)'):'GPS ok')+` · <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${encodeURIComponent(ph.lat+','+ph.lon)}">carte</a>`:'<b style="color:var(--rouge)">sans GPS</b>'}
+/** Section « Photos du chantier » de la fiche : lit toutes les photos du dossier, même si la pièce n'est pas dans les réglages. */
+function blocPhotos(d,P){const G=S.data.reglages,L=G.photosPose||[],F=photosFaites(d),titres={photosAvant:'Avant',photosApres:'Après'};
+  const groupes=['photosAvant','photosApres',...Object.keys(P).filter(k=>!titres[k])].filter(k=>P[k]&&(P[k].photos||[]).length),n=groupes.reduce((a,k)=>a+P[k].photos.length,0),manque=L.filter(x=>x.obligatoire&&!F[x.id]);
+  return `<details class="sec" open><summary>📷 Photos du chantier <span class="pill ${n&&!manque.length?'p-vert':''}">${n}</span></summary><div>
+   ${groupes.map(k=>`<h3>${esc(titres[k]||(G.pieces.find(p=>p.id===k)||{}).nom||k)}</h3><div class="vignettes">${P[k].photos.map((ph,i)=>`<figure><button class="vignette" data-vph="${esc(k)}|${i}" aria-label="Voir la photo ${esc(posteNom(ph.poste))}">📷</button><figcaption>${ph.poste?'<b>'+esc(posteNom(ph.poste))+'</b><br>':''}${esc(ph.prise||ph.date)}<br>${etatGps(ph)}</figcaption></figure>`).join('')}</div>`).join('')||`<p class="mut">Aucune photo reçue pour ce client. Le poseur les prend depuis son accès, dans « Mes chantiers », et elles arrivent ici.${d.poseurId?'':' Aucun poseur n\'est encore choisi pour ce dossier.'}</p>`}
+   ${n&&manque.length?`<p class="mut">Il manque : ${manque.map(x=>esc(x.nom)).join(', ')}.</p>`:''}</div></details>`}
+/** Miniatures chargées une par une, pour ne pas surcharger le serveur ; gardées en mémoire tant que la page est ouverte. */
+const VIGNETTES={};
+async function chargerVignettes(id){for(const b of [...$$('.vignette')]){if(!b.isConnected)return;const [pid,n]=b.dataset.vph.split('|'),k=[id,pid,n,b.parentNode.textContent].join('|');
+  try{const r=VIGNETTES[k]||(VIGNETTES[k]=await api('lienPiece',S.token,id,pid,Number(n)));if(IMAGE_LISIBLE.test(r.type)){const i=new Image();i.alt='';i.src=`data:${r.type};base64,${r.base64}`;b.replaceChildren(i)}}catch(e){b.textContent='⚠️ Photo non chargée, clique pour réessayer'}}}
+function voirImage(r){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div role="dialog" aria-modal="true" style="max-width:900px"><img alt="${esc(r.nom)}" src="data:${esc(r.type)};base64,${r.base64}" style="width:100%;border-radius:10px"><div class="ligne" style="margin-top:12px"><a class="tel" id="tl">Télécharger</a><button class="sec" id="an">Fermer</button></div></div>`;document.body.appendChild(m);$('#tl').href=m.querySelector('img').src;$('#tl').download=r.nom;$('#an').onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()}}
+const distM=(a,b)=>{const R=6371e3,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]),h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return Math.round(2*R*Math.asin(Math.sqrt(h)))};
+function position(){return new Promise((ok,ko)=>{if(!navigator.geolocation)return ko(new Error('Ce téléphone ne donne pas sa position.'));
+  navigator.geolocation.getCurrentPosition(p=>ok(p.coords),e=>ko(new Error(e.code===1?'Localisation refusée : autorise la position pour '+ICI+' dans les réglages du téléphone, puis recommence.':'Position introuvable : sors à l\'air libre ou active le GPS, puis recommence.')),{enableHighAccuracy:true,timeout:45000,maximumAge:30000})})}
+async function adresseChantier(d){const q=[d.adresse,d.cp,d.ville].filter(Boolean).join(' ');const k='a|'+q.toLowerCase();if(GEO[k])return GEO[k];if(!navigator.onLine)return GEO[(d.cp||'')+'|'+(d.ville||'').toLowerCase()]||null;
+  try{const j=await (await fetch('https://api-adresse.data.gouv.fr/search/?limit=1&q='+encodeURIComponent(q),{credentials:'omit'})).json();const f=j.features&&j.features[0];if(!f)return await geo(d.cp,d.ville);
+    GEO[k]=[f.geometry.coordinates[1],f.geometry.coordinates[0]];try{localStorage.setItem(CLE+'_geo',JSON.stringify(GEO))}catch(e){}return GEO[k]}catch(e){return await geo(d.cp,d.ville)}}
+async function adresseIci(c){if(!navigator.onLine)return '';try{const j=await (await fetch(`https://api-adresse.data.gouv.fr/reverse/?lat=${c.latitude}&lon=${c.longitude}&limit=1`,{credentials:'omit'})).json();return (j.features&&j.features[0]&&j.features[0].properties.label)||''}catch(e){return ''}}
+/** Photo prise sur place : on refuse une vieille photo de la galerie, on ajoute date, heure, GPS, adresse et distance du chantier dans l'image. */
+async function photoChantier(d,pid,f,poste){
+  if(!/^image\//.test(f.type||'image/jpeg'))throw new Error('Envoie une photo.');
+  if(f.lastModified&&Date.now()-f.lastModified>15*60*1000)throw new Error('Cette photo n\'a pas été prise maintenant. Prends-la sur place avec l\'appareil photo.');
+  const c=await position(),[ici,cible]=await Promise.all([adresseIci(c),adresseChantier(d)]);
+  const dist=cible?distM([c.latitude,c.longitude],cible):'';
+  const img=await createImageBitmap(f,{imageOrientation:'from-image'}).catch(()=>null);if(!img)throw new Error('Format de photo non lu : règle l\'appareil photo sur « Le plus compatible » (JPEG).');
+  const k=Math.min(1,1600/Math.max(img.width,img.height)),w=Math.round(img.width*k),h=Math.round(img.height*k),cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.drawImage(img,0,0,w,h);
+  const maintenant=new Date(),prise=maintenant.toLocaleDateString('fr-FR')+' '+maintenant.toLocaleTimeString('fr-FR');
+  const lignes=[`${SOC.court} · ${pid==='photosAvant'?'AVANT':'APRÈS'} · ${posteNom(poste)||''} · ${(d.prenom+' '+d.nom).trim()}`,`${prise} · GPS ${c.latitude.toFixed(6)}, ${c.longitude.toFixed(6)} (±${Math.round(c.accuracy)} m)`,ici||(navigator.onLine?'Adresse non trouvée':'Hors réseau : position GPS ci-dessus'),dist!==''?`À ${dist} m de l'adresse du chantier`:''].filter(Boolean);
+  const t=Math.max(14,Math.round(w/45)),pad=Math.round(t*.6),hb=lignes.length*(t*1.35)+pad*2;
+  g.fillStyle='rgba(12,34,53,.78)';g.fillRect(0,h-hb,w,hb);g.fillStyle='#fff';g.font=`600 ${t}px system-ui,sans-serif`;g.textBaseline='top';
+  lignes.forEach((l,i)=>{g.fillStyle=i===0?'#F39A2B':'#fff';g.fillText(l,pad,h-hb+pad+i*t*1.35,w-pad*2)});
+  const blob=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.85)),b64=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.readAsDataURL(blob)});
+  return {b64,meta:{poste,lat:c.latitude,lon:c.longitude,precision:c.accuracy,distanceM:dist,prise,adresse:ici},dist,nom:`${poste||pid}-${maintenant.toISOString().slice(0,19).replace(/[:T]/g,'-')}.jpg`}}
+
+/* ---------- Hors réseau (poseur) : les envois attendent sur le téléphone et partent tout seuls quand le réseau revient ---------- */
+function cachePoseur(){try{return JSON.parse(localStorage.getItem(CLE+'_cache_poseur')||'null')}catch(e){return null}}
+function memoriserPoseur(d){try{localStorage.setItem(CLE+'_cache_poseur',JSON.stringify(d));localStorage.setItem(CLE+'_tp',S.token)}catch(e){}
+  d.dossiers.forEach(x=>adresseChantier(x))} // garde la position des chantiers pour calculer la distance sans réseau
+const IDB=()=>new Promise((ok,ko)=>{const r=indexedDB.open(CLE+'-crm',1);r.onupgradeneeded=()=>r.result.createObjectStore('envois',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+async function fileTx(mode,f){const db=await IDB();return new Promise((ok,ko)=>{const t=db.transaction('envois',mode),st=t.objectStore('envois');const res=f(st);t.oncomplete=()=>ok(res&&res.result!==undefined?res.result:res);t.onerror=()=>ko(t.error)})}
+const fileAjouter=x=>fileTx('readwrite',st=>st.add(Object.assign({cree:Date.now()},x)));
+const fileTout=()=>fileTx('readonly',st=>st.getAll());
+const fileRetirer=id=>fileTx('readwrite',st=>st.delete(id));
+S.file=[];
+async function rafraichirFile(){try{S.file=await fileTout()}catch(e){S.file=[]}}
+/** Ce qui attend encore d'être envoyé est déjà montré à l'écran (photos comptées, pose terminée). */
+function appliquerFile(d0){const d=JSON.parse(JSON.stringify(d0));S.base=d0;S.data=d;(S.file||[]).forEach(e=>{const x=d.dossiers.find(y=>y.id===e.args[0]);if(!x)return;
+  if(e.fn==='envoyerPiece'){let P={};try{P=JSON.parse(x.pieces||'{}')}catch(er){}const pid=e.args[1],q=P[pid]=P[pid]||{};q.photos=(q.photos||[]).concat([Object.assign({attente:true},e.args[5])]);q.geo=e.args[5];x.pieces=JSON.stringify(P)}
+  if(e.fn==='changerEtape')x.etape=e.args[1]});return d}
+let envoiEnCours=false;
+async function viderFile(){if(envoiEnCours||!S.token)return;envoiEnCours=true;let n=0;
+  try{await rafraichirFile();for(const e of S.file){try{await api(e.fn,S.token,...e.args);await fileRetirer(e.id);n++}
+      catch(er){if(er.reseau||/Session/.test(er.message))break;await fileRetirer(e.id);toast('Envoi refusé : '+er.message)}}}
+  finally{envoiEnCours=false}
+  await rafraichirFile();if(n){toast(`${n} envoi(s) en attente parti(s) ✓`);try{await recharger()}catch(e){}}else if(S.vue==='Mes chantiers')vueChantiers()}
+window.addEventListener('online',viderFile);setInterval(()=>{if(navigator.onLine)viderFile()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine)viderFile()});
+/** Envoi du poseur : tout de suite s'il y a du réseau, sinon gardé sur le téléphone. */
+async function envoyerOuGarder(fn,args){try{if(!navigator.onLine){const x=new Error('');x.reseau=true;throw x}await api(fn,S.token,...args);return 'envoye'}
+  catch(e){if(!e.reseau)throw e;await fileAjouter({fn,args});await rafraichirFile();appliquerFile(S.base||S.data);S.horsLigne=true;return 'garde'}}
+
+function listePhotos(d,actif){const L=S.data.reglages.photosPose||[],F=photosFaites(d),ob=L.filter(x=>x.obligatoire),ok=ob.filter(x=>F[x.id]).length;
+  const ligne=x=>{const n=(F[x.id]||[]).length;return `<label class="photo-poste ${n?'fait':''} ${actif?'':'off'}"><input type="file" accept="image/*" capture="environment" data-ph="${esc(d.id)}|${x.phase==='avant'?'photosAvant':'photosApres'}|${esc(x.id)}" class="hide" ${actif?'':'disabled'}>
+    <span class="coche">${n?'✓':'📷'}</span><span>${esc(x.nom)}${x.obligatoire?'':' <span class="mut">(si besoin)</span>'}</span>${n>1?`<span class="pill">${n}</span>`:''}</label>`};
+  return `<details class="photos-chantier" ${actif?'open':''}><summary><b>Photos du chantier</b> <span class="pill ${ok===ob.length?'p-vert':'p-orange'}">${ok}/${ob.length}</span></summary>
+   <p class="mut" style="margin:6px 0">Avant de commencer :</p><div class="postes">${L.filter(x=>x.phase==='avant').map(ligne).join('')}</div>
+   <p class="mut" style="margin:10px 0 6px">Une fois l'installation finie :</p><div class="postes">${L.filter(x=>x.phase!=='avant').map(ligne).join('')}</div></details>`}
+
+/* Espace poseur : ses chantiers, l'itinéraire, les photos, « pose terminée ». */
+function vueChantiers(){const D=S.data.dossiers.slice().sort((a,b)=>deFr(a.datePlanifiee).localeCompare(deFr(b.datePlanifiee))),ip=S.data.reglages.etapePose;
+  const aVenir=D.filter(d=>d.etape!==ip),faits=D.filter(d=>d.etape===ip);
+  const carte=d=>{const adr=[d.adresse,d.cp,d.ville].filter(Boolean).join(' ');return `<div class="carte chantier"><div class="ligne entre"><div><div class="mut">${d.datePlanifiee?esc(String(d.datePlanifiee).slice(0,10))+' · '+esc(d.creneauPose||''):'Date à venir'}</div>
+    <div class="nomc" style="font-size:20px">${esc((d.prenom+' '+d.nom).trim())}</div><div>${esc(adr)}</div><div class="mut">${esc(d.chauffage||'')}${d.surface?' · '+esc(d.surface)+' m²':''}${d.emetteurs?' · '+esc(d.emetteurs):''}</div>${d.notes?`<div class="notesc">${esc(d.notes)}</div>`:''}</div>
+    <div class="numc"><a class="tel" href="tel:${esc(d.telephone)}">${ico('appel').replace('<svg','<svg width="18" height="18"')} Appeler</a><a class="sec" style="text-decoration:none;padding:8px 12px;border-radius:10px;border:2px solid var(--trait)" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(adr)}">Itinéraire</a></div></div>
+    ${listePhotos(d,d.etape!==ip)}
+    <div class="ligne" style="margin-top:12px">${d.etape!==ip?`<button class="vert" data-fin="${esc(d.id)}">✓ Pose terminée</button>`:'<span class="pill p-vert">Posée</span>'}</div></div>`};
+  const att=(S.file||[]).length;
+  $('#m').innerHTML=tete(`${bonjour()} ${esc(prenom(S.data.moi.nom))} 👋`,'Tes chantiers, dans l\'ordre.')+`${S.horsLigne||att?`<div class="carte bloc-hors" style="margin-bottom:14px">${S.horsLigne?'📵 Pas de réseau : tu peux continuer, les photos sont horodatées et géolocalisées tout de suite. ':''}${att?`<b>${att} envoi(s) en attente</b> sur ce téléphone, ils partiront tout seuls dès que le réseau revient.`:''}${att&&navigator.onLine?' <button class="sec petit" id="vf">Envoyer maintenant</button>':''}</div>`:''}<div class="grille">${aVenir.map(carte).join('')||'<div class="carte vide">Aucun chantier planifié pour l\'instant.</div>'}</div>
+   ${faits.length?`<h2 style="margin-top:24px">Déjà posés</h2><div class="grille">${faits.slice(-10).reverse().map(carte).join('')}</div>`:''}`;
+  brancherTete();if($('#vf'))$('#vf').onclick=viderFile;
+  $$('[data-ph]').forEach(i=>i.onchange=async()=>{const [id,pid,poste]=i.dataset.ph.split('|'),f=i.files[0],d=S.data.dossiers.find(x=>x.id===id);i.value='';if(!f)return;
+    toast('📍 Position GPS et horodatage…');
+    try{const p=await photoChantier(d,pid,f,poste),r=await envoyerOuGarder('envoyerPiece',[id,pid,p.nom,'image/jpeg',p.b64,p.meta]);
+      const loin=p.dist!==''&&p.dist>500?` (tu es à ${p.dist} m du chantier ⚠️)`:'';
+      if(r==='envoye'){toast('Photo horodatée et géolocalisée envoyée ✓'+loin);await recharger()}else{toast('📵 Photo horodatée et géolocalisée, gardée sur le téléphone : elle partira dès que le réseau revient'+loin);vueChantiers()}}catch(e){alert(e.message)}});
+  $$('[data-fin]').forEach(b=>b.onclick=async()=>{const d=S.data.dossiers.find(x=>x.id===b.dataset.fin),F=photosFaites(d);
+    const manque=(S.data.reglages.photosPose||[]).filter(x=>x.obligatoire&&!F[x.id]);if(manque.length){alert('Avant de terminer, il manque '+manque.length+' photo(s) :\n• '+manque.map(x=>x.nom).join('\n• '));return}
+    if(!confirm('Confirmer que la pose est terminée ?'))return;
+    try{const r=await envoyerOuGarder('changerEtape',[d.id,ip]);confettis();if(r==='envoye'){toast('Bravo, pose enregistrée 🎉');await recharger()}else{toast('Pose terminée notée sur le téléphone, envoyée dès que le réseau revient 🎉');vueChantiers()}}catch(e){toast(e.message)}})}
+
+/* ---------- Télépros ---------- */
+function vueAppels(){const D=S.data.dossiers.filter(d=>['Nouveau','À rappeler'].includes(d.etape)&&d.zone!=='H3');
+  const ok=D.filter(d=>d.appel&&d.appel.ok),bloques=D.filter(d=>!d.appel||!d.appel.ok);
+  $('#m').innerHTML=tete(`${bonjour()} ${esc(prenom(S.data.moi.nom))} 👋`,'Tu n\'appelles que les clients qui ont demandé à être rappelés. En semaine, 10 h-13 h et 14 h-20 h, 4 essais maximum sur 30 jours.')+`
+  <div class="grille g2" style="margin-bottom:18px"><div class="kpi"><div class="num" style="color:var(--vert)">${ok.length}</div><div class="l">à appeler maintenant</div></div><div class="kpi"><div class="num">${bloques.length}</div><div class="l">en attente (raison affichée)</div></div></div>
+  <div class="grille">${ok.concat(bloques).map(d=>`<div class="appel ${d.appel&&d.appel.ok?'':'bloque'}"><div><b style="font-size:17px">${esc((d.prenom+' '+d.nom).trim())}</b> ${pill(d.couleur)}<br>
+  <span class="mut">${esc(d.ville)} ${esc(d.cp)} · ${esc(d.source)} · essai ${d.appel?d.appel.tentatives30j:0}/4</span>${d.appel&&!d.appel.ok?`<br><span class="mut" style="color:var(--rouge)">${esc(d.appel.raisons[0])}</span>`:''}</div>
+  <div class="ligne">${d.appel&&d.appel.ok?`<a class="tel" href="tel:${esc(d.telephone)}">${ico('appel').replace('<svg','<svg width="18" height="18"')} Appeler</a>`:''}<button class="sec" data-id="${esc(d.id)}">Fiche</button></div></div>`).join('')||'<div class="carte vide">Rien à appeler pour l\'instant ☕</div>'}</div>`;
+  brancherTete();$$('[data-id]').forEach(t=>t.onclick=()=>ouvrir(t.dataset.id));
+}
+
+/* ---------- Espace régie ---------- */
+function blocNiveau(c){const g=S.data.reglages.commissions,n=c.poses,niv=n+1>=g.paliers[2]?3:n+1>=g.paliers[1]?2:1;
+  const med=['🥉','🥈','🥇'][niv-1],seuils=[g.paliers[1]-1,g.paliers[2]-1];
+  const parts=[Math.min(1,n/seuils[0]),Math.max(0,Math.min(1,(n-seuils[0])/(seuils[1]-seuils[0]))),n>=seuils[1]?1:0];
+  return `<div class="carte niveau"><div class="medaille">${med}</div><div><h2 style="margin:0">Niveau ${niv}</h2>
+  <div class="num" style="font-size:40px;font-weight:800;line-height:1.1">${eur(c.total)} <small class="mut" style="font-size:16px">HT ce mois-ci</small></div>
+  <p class="chaleur">${c.prochainPalierA?`Plus que <b>${c.posesAvantPalier+1} pose${c.posesAvantPalier?'s':''}</b> pour passer au niveau ${niv+1} : ${eur(g.bleu[niv])} par pose bleue au lieu de ${eur(g.bleu[niv-1])}.`:'Niveau maximum atteint : tarif le plus haut sur toutes tes poses 🏆'}</p>
+  <div class="paliers" aria-hidden="true">${parts.map(p=>`<span><i style="transform:scaleX(${p})"></i></span>`).join('')}</div>
+  <div class="ligne entre mut" style="margin-top:4px"><span>Niveau 1</span><span>Niveau 2 (${g.paliers[1]}e pose)</span><span>Niveau 3 (${g.paliers[2]}e pose)</span></div></div></div>`}
+function vueRegie(){const D=S.data.dossiers,c=S.data.commission,g=S.data.reglages.commissions;
+  const aFournir=D.filter(d=>d.manquantes.some(m=>m.statut!=='envoyée'));
+  $('#m').innerHTML=tete(`${bonjour()} ${esc(prenom(S.data.moi.nom))} 👋`,`On est ${dateLongue()}.`,`<button class="go" id="nv">＋ Nouveau dossier</button>`)+`
+  <div class="grille g2">${blocNiveau(c)}${thermometre(c.poses,g.paliers[2],'Tes poses du mois',phraseChaleur(c.poses,g.paliers[2]))}</div>
+  <div class="grille g3" style="margin-top:16px"><div class="kpi"><div class="num">${D.length}</div><div class="l">dossiers envoyés</div></div>
+  <div class="kpi clic" id="kf"><div class="num" style="color:${aFournir.length?'var(--orange)':'var(--vert)'}">${aFournir.length||'✓'}</div><div class="l">${aFournir.length?'dossiers avec pièces à fournir':'aucune pièce en retard'}</div></div>
+  <div class="kpi"><div class="num">${D.filter(d=>/perdu|refus/i.test(d.etape)).length}</div><div class="l">refusés</div></div></div>
+  <div class="grille g2" style="margin-top:16px"><div class="carte"><h2>Où en sont tes dossiers</h2>${D.length?`<div class="liste">${D.slice(0,8).map(d=>`<button class="fiche" data-id="${esc(d.id)}" style="border-left:5px solid ${couleurEtape(d.etape)};display:block"><b>${esc((d.prenom+' '+d.nom).trim())}</b><span class="mut">${esc(d.etape)} · ${avancement(d)} %</span><span class="mini" style="display:block;margin-top:6px"><i style="width:${avancement(d)}%;background:${couleurEtape(d.etape)}"></i></span></button>`).join('')}</div>`:'<p class="mut">Ajoute ton premier dossier avec le bouton orange.</p>'}</div>
+  <div class="carte"><h2>Ta grille du mois</h2><table><thead><tr><th>Profil</th><th>Niveau 1</th><th>Niveau 2</th><th>Niveau 3</th></tr></thead><tbody>${['bleu','jaune','violet'].map(k=>`<tr><td>${pill(k)}</td>${g[k].map(v=>`<td>${eur(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+  <p class="mut" style="margin-top:10px">Le compteur repart à zéro le 1er du mois. Paiement toutes les 2 semaines.</p>
+  ${c.lignes.length?`<h3 style="margin-top:14px">Tes poses</h3><table>${c.lignes.map(l=>`<tr><td>${l.rang}</td><td>${esc(l.client)}</td><td>${pill(l.couleur)}</td><td>${esc(l.datePose)}</td><td><b>${eur(l.montant)}</b></td></tr>`).join('')}</table>`:''}</div></div>`;
+  brancherTete();animerThermo();$('#nv').onclick=()=>ouvrir(null);$$('[data-id]').forEach(t=>t.onclick=()=>ouvrir(t.dataset.id));
+  $('#kf').onclick=()=>{S.affichage='liste';S.vue='Mes dossiers';dessiner()};
+}
+function popupAlertes(){const A=(S.data.alertes||[]).filter(a=>!a.vue);if(!A.length||S._vuAlertes)return;S._vuAlertes=true;
+  const d=document.createElement('div');d.className='modal';d.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="ta"><h1 id="ta">📣 ${A.length} chose${A.length>1?'s':''} à régler</h1>
+  ${A.map(a=>`<div class="alerte">${esc(a.message)}${a.dossierId?`<br><a href="#" data-d="${esc(a.dossierId)}">Ouvrir le dossier</a>`:''}</div>`).join('')}<button class="go gros" id="vu" style="margin-top:10px">C'est noté</button></div>`;
+  document.body.appendChild(d);
+  const fermer=async()=>{d.remove();for(const a of A)if(!a.auto)try{await api('alerteVue',S.token,a.id)}catch(e){}};
+  $('#vu').onclick=fermer;$('#vu').focus();d.querySelectorAll('[data-d]').forEach(x=>x.onclick=e=>{e.preventDefault();fermer();ouvrir(x.dataset.d)});
+}
+
+/* ---------- Régies et commissions (direction) ---------- */
+function vueRegies(){$('#m').innerHTML=tete('Régies','Les partenaires qui t\'envoient des dossiers.',`<button class="go" id="nr">＋ Nouvelle régie</button>`)+`
+  <div class="personnes">${S.data.regies.map(r=>{const c=S.data.commissions.find(x=>x.regieId===r.id)||{poses:0,total:0};return `<div class="personne"><div class="ligne">${avatar(r.nom)}<div><b>${esc(r.nom)}</b>${r.actif?'':' <span class="pill">inactive</span>'}<br><span class="mut">${esc(r.contact)} ${esc(r.telephone)}</span></div></div>
+  <div class="ligne entre"><span><span class="num" style="font-size:24px;font-weight:800">${c.poses}</span> <span class="mut">pose${c.poses>1?'s':''} ce mois</span></span><b>${eur(c.total)}</b></div>
+  <div class="ligne entre mut"><span>${S.data.dossiers.filter(d=>d.regieId===r.id).length} dossiers</span><span>${S.data.utilisateurs.filter(u=>u.regieId===r.id).length} compte(s)</span></div>
+  <button class="sec" data-r="${esc(r.id)}">Modifier</button></div>`}).join('')||'<div class="carte vide">Aucune régie pour l\'instant.</div>'}</div>`;
+  brancherTete();$('#nr').onclick=()=>modalRegie({});$$('[data-r]').forEach(t=>t.onclick=()=>modalRegie(S.data.regies.find(r=>r.id===t.dataset.r)));
+}
+function modalRegie(r){const d=document.createElement('div');d.className='modal';d.innerHTML=`<div role="dialog" aria-modal="true"><h1>${r.id?'Modifier la régie':'Nouvelle régie'}</h1>
+  ${champ('rn','Nom de la régie',r.nom||'')}${champ('rc','Contact',r.contact||'')}${champ('rt','Téléphone',r.telephone||'')}${champ('re','Email',r.email||'','email')}
+  ${r.id?`<label class="ligne"><input type="checkbox" id="ra" style="width:auto" ${r.actif?'checked':''}> Active</label>`:''}
+  <div class="ligne" style="margin-top:16px"><button class="go" id="ok">Enregistrer</button><button class="sec" id="an">Annuler</button></div><div class="erreur" id="er" role="alert"></div></div>`;
+  document.body.appendChild(d);$('#rn').focus();$('#an').onclick=()=>d.remove();
+  $('#ok').onclick=async()=>{try{await api('enregistrerRegie',S.token,{id:r.id,nom:$('#rn').value,contact:$('#rc').value,telephone:$('#rt').value,email:$('#re').value,actif:$('#ra')?$('#ra').checked:true});d.remove();toast('Régie enregistrée ✓');recharger()}catch(e){$('#er').textContent=e.message}};
+}
+function vueCommissions(){const m=moisCourant();
+  $('#m').innerHTML=tete('Commissions des régies','HT, par pose, selon le profil et le rang de la pose dans le mois.')+`<div class="ligne" style="margin-bottom:14px"><label for="mo" style="margin:0">Mois</label><input type="month" id="mo" value="${m}" style="width:auto"></div><div id="cm" class="grille"></div>`;
+  brancherTete();
+  const aff=async mo=>{$('#cm').innerHTML='<p class="mut">Calcul…</p>';const t=await Promise.all(S.data.regies.map(r=>api('commissionsMois',S.token,r.id,mo).then(c=>[r,c])));
+    $('#cm').innerHTML=t.map(([r,c])=>`<div class="carte"><div class="ligne entre"><h2 style="margin:0">${esc(r.nom)}</h2><span>${c.poses} pose${c.poses>1?'s':''} · <b class="num" style="font-size:20px">${eur(c.total)}</b></span></div>
+    ${c.lignes.length?`<table style="margin-top:10px">${c.lignes.map(l=>`<tr><td>${l.rang}</td><td>${esc(l.client)}</td><td>${pill(l.couleur)}</td><td>${esc(l.datePose)}</td><td>Niveau ${l.palier}</td><td><b>${eur(l.montant)}</b></td></tr>`).join('')}</table>`:'<p class="mut" style="margin-top:8px">Aucune pose ce mois-ci.</p>'}</div>`).join('')||'<div class="carte vide">Aucune régie.</div>'};
+  $('#mo').onchange=e=>aff(e.target.value);aff(m);
+}
+
+/* ---------- Équipe : invitations ---------- */
+const ROLES={pdg:'Direction',telepro:'Télépro',regie:'Régie'};
+function vueEquipe(){const U=S.data.utilisateurs;
+  $('#m').innerHTML=tete('Équipe','Chaque personne reçoit un lien perso par mail, avec son adresse déjà remplie. Elle choisit son mot de passe, que personne d\'autre ne connaît.',`<button class="go" id="nu">＋ Inviter quelqu'un</button>`)+`
+  <div class="personnes">${U.map(u=>`<div class="personne"><div class="ligne">${avatar(u.nom)}<div><b>${esc(u.nom)}</b><br><span class="mut">${esc(u.email)}</span></div></div>
+  <div class="ligne"><span class="pill">${ROLES[u.role]}${u.regieId?' · '+esc(nomRegie(u.regieId)):''}</span>${!u.actif?'<span class="pill p-rouge">désactivé</span>':u.activationEnCours?'<span class="pill p-orange">invitation envoyée</span>':'<span class="pill p-vert">actif</span>'}</div>
+  <span class="mut">Dernière connexion : ${esc(u.derniereConnexion)||'jamais'}</span>
+  ${u.id!==S.data.moi.id?`<div class="ligne"><button class="sec" data-inv="${esc(u.id)}" data-act="${u.activationEnCours?1:0}">${u.activationEnCours?'Renvoyer le lien':'Nouveau mot de passe'}</button><button class="${u.actif?'danger':'sec'}" data-on="${esc(u.id)}" data-v="${u.actif?0:1}">${u.actif?'Désactiver':'Réactiver'}</button></div>`:'<span class="pill p-vert">C\'est toi</span>'}</div>`).join('')}</div>`;
+  brancherTete();$('#nu').onclick=modalInviter;
+  $$('[data-inv]').forEach(b=>b.onclick=()=>{const go=async()=>{try{const r=await api('renvoyerInvitation',S.token,b.dataset.inv);montrerInvitation(r)}catch(e){toast(e.message)}};
+    b.dataset.act==='1'?go():confirmer('Envoyer un nouveau lien ?','Son mot de passe actuel ne marchera plus. Il recevra un lien par mail pour en choisir un nouveau.',go)});
+  $$('[data-on]').forEach(b=>b.onclick=async()=>{try{await api('activerUtilisateur',S.token,b.dataset.on,b.dataset.v==='1');recharger()}catch(e){toast(e.message)}});
+}
+function modalInviter(){const d=document.createElement('div');d.className='modal';d.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="ti"><h1 id="ti">Inviter quelqu'un</h1>
+  <p class="mut">Il recevra un mail avec son lien perso.</p>${champ('un','Prénom et nom','')}${champ('ue','Adresse mail','','email')}
+  <label>Son rôle</label><div class="chips" id="roles">${[['pdg','Direction : voit tout'],['telepro','Télépro : les dossiers à appeler'],['regie','Régie : ses dossiers et sa commission'],['poseur','Poseur : ses chantiers et ses photos']].map(([v,t])=>`<button class="chip" data-role="${v}">${t}</button>`).join('')}</div>
+  <div id="urg" class="hide">${sel('ug','Quelle régie',' ',S.data.regies.map(r=>[r.id,r.nom]))}</div>
+  <div id="upg" class="hide">${sel('upo','Quelle fiche poseur',' ',(S.data.poseurs||[]).map(p=>[p.id,p.nom+(p.societe?' ('+p.societe+')':'')]))}</div>
+  <div class="ligne" style="margin-top:18px"><button class="go gros" id="ok">Envoyer l'invitation</button><button class="sec" id="an">Annuler</button></div><div class="erreur" id="er" role="alert"></div></div>`;
+  document.body.appendChild(d);$('#un').focus();let role='';$('#an').onclick=()=>d.remove();
+  d.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{role=b.dataset.role;d.querySelectorAll('[data-role]').forEach(x=>x.classList.toggle('on',x===b));$('#urg').classList.toggle('hide',role!=='regie');$('#upg').classList.toggle('hide',role!=='poseur')});
+  $('#ok').onclick=async()=>{if(!role){$('#er').textContent='Choisis un rôle.';return}$('#ok').disabled=true;
+    try{const r=await api('creerUtilisateur',S.token,{nom:$('#un').value.trim(),email:$('#ue').value,role,regieId:$('#ug').value,poseurId:$('#upo').value});d.remove();montrerInvitation(r)}catch(e){$('#er').textContent=e.message;$('#ok').disabled=false}};
+}
+function montrerInvitation(r){const d=document.createElement('div');d.className='modal';
+  const wa='https://wa.me/?text='+encodeURIComponent('Salut ! Voici ton lien pour accéder au CRM '+SOC.court+' (valable 7 jours, il est perso) : '+r.lien);
+  d.innerHTML=`<div role="dialog" aria-modal="true"><h1>${r.mail?'Invitation envoyée ✉️':'Lien prêt'}</h1>
+  <p>${r.mail?`Le mail est parti à <b>${esc(r.email)}</b>. Pense à lui dire de regarder dans ses spams.`:`Le mail n'a pas pu partir. Envoie-lui ce lien toi-même.`}</p>
+  <p class="mut">Tu peux aussi lui envoyer le lien directement :</p>
+  <div class="lienbox"><input id="lk" value="${esc(r.lien)}" readonly aria-label="Lien d'invitation"><button class="sec" id="cp">Copier</button></div>
+  <div class="ligne"><a class="tel" href="${esc(wa)}" target="_blank" rel="noopener">Envoyer par WhatsApp</a><button class="sec" id="ok">Fermer</button></div>
+  <p class="mut" style="margin-top:12px">Le lien est perso et marche 7 jours.</p></div>`;
+  document.body.appendChild(d);
+  $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(r.lien)}catch(e){$('#lk').select();document.execCommand('copy')}toast('Lien copié ✓')};
+  $('#ok').onclick=()=>{d.remove();recharger()}}
+
+/* ---------- Connexions et réglages ---------- */
+function vueConnexions(){$('#m').innerHTML=tete('Connexions','Qui s\'est connecté, quand, et les essais ratés.')+`
+  <div class="carte"><table><thead><tr><th>Date</th><th>Personne</th><th>Rôle</th><th>Quoi</th><th>Détail</th></tr></thead><tbody>
+  ${S.data.connexions.map(c=>`<tr><td class="mut">${esc(c.date)}</td><td>${avatar(c.nom).replace('class="av"','class="av" style="width:26px;height:26px;font-size:11px;display:inline-grid;vertical-align:middle;margin-right:6px"')}${esc(c.nom)}</td><td>${esc(ROLES[c.role]||c.role)}</td><td>${c.resultat==='échec'||c.resultat==='refusé'?`<span class="pill p-rouge">${esc(c.resultat)}</span>`:esc(c.resultat)}</td><td class="mut">${esc(c.detail)}</td></tr>`).join('')}</tbody></table></div>`;brancherTete()}
+function vueReglages(){const G=S.data.reglages;
+  $('#m').innerHTML=tete('Réglages','Modifiables sans toucher au code. Une erreur de format est refusée.')+
+  `${[['etapes','Étapes du dossier, dans l\'ordre',JSON.stringify(G.etapes,null,1)],['pieces','Pièces du dossier',JSON.stringify(G.pieces,null,1)],['commissions','Commissions HT par profil et niveau',JSON.stringify(G.commissions,null,1)],['sources','Origines possibles',JSON.stringify(G.sources,null,1)],['resultatsAppel','Résultats d\'appel',JSON.stringify(G.resultatsAppel,null,1)]].map(([k,l,v])=>`<details class="sec"><summary>${l}</summary><div><textarea id="r_${k}" rows="9" style="font-family:monospace;font-size:13px" aria-label="${esc(l)}">${esc(v)}</textarea><button data-k="${k}" style="margin-top:10px">Enregistrer</button></div></details>`).join('')}
+  <details class="sec"><summary>Répartition des leads entre télépros</summary><div><p class="mut">auto = chaque nouveau lead va au télépro qui en a le moins. manuel = tu les attribues toi-même dans Leads.</p><select id="r_repartitionLeads" style="width:auto"><option value="auto" ${G.repartition!=='manuel'?'selected':''}>auto</option><option value="manuel" ${G.repartition==='manuel'?'selected':''}>manuel</option></select> <button data-k="repartitionLeads" data-txt="1">Enregistrer</button></div></details>
+  <details class="sec"><summary>Adresse du CRM dans les invitations</summary><div><p class="mut">Par exemple ${esc(ADRESSE)}. Vide = le lien Google.</p><input id="r_urlCrm" value="${esc(G.urlCrm||'')}" aria-label="Adresse du CRM"><button data-k="urlCrm" data-txt="1" style="margin-top:10px">Enregistrer</button></div></details>`;
+  if(G.devis)$('#m').insertAdjacentHTML('beforeend',`<details class="sec" id="regDevis" ${G.devis.societeAdresse&&G.devis.devisPied&&!S.regDevis?'':'open'}><summary>🧾 Devis : coordonnées et mentions de la société</summary><div>
+   <p class="mut" style="margin-top:0">Écrit en haut et en bas de chaque devis. Un devis ne peut pas être envoyé tant que l'adresse et les mentions légales sont vides.</p>
+   ${[['societeAdresse','Adresse de la société',2,'ex : 10 rue de la Paix\n75002 Paris'],['societeTelephone','Téléphone',1,''],['devisPied','Mentions légales en bas du devis',4,'Forme et capital, SIRET, numéro de TVA, assurance décennale, qualification RGE, médiateur de la consommation'],['devisPaiement','Modes de paiement',1,''],['devisValiditeJours','Validité d\'un devis, en jours',1,'']].map(([k,l,n,ph])=>`<label for="r_${k}">${l}</label><div class="ligne" style="align-items:flex-start;flex-wrap:nowrap">${n>1?`<textarea id="r_${k}" rows="${n}" placeholder="${esc(ph)}" style="flex:1">${esc(G.devis[k])}</textarea>`:`<input id="r_${k}" value="${esc(G.devis[k])}" style="flex:1">`}<button data-k="${k}" data-txt="1">Enregistrer</button></div>`).join('')}
+   ${G.devis.visuels?`<h3 style="margin:20px 0 4px">Logo et tampon signé</h3><p class="mut" style="margin-top:0">Le logo va en haut des devis, le tampon signé en bas. Ils sont gardés dans le Drive privé de la société : toi seul y as accès.</p>
+   <div class="grille g2" style="gap:12px">${[['logo','Logo'],['tampon','Tampon signé']].map(([k,l])=>`<div class="kpi" style="padding:14px"><b>${l}</b>
+    <div id="vs_${k}" class="mut" style="height:112px;display:flex;align-items:center;justify-content:center;margin:8px 0;background:#f4f7fa;border-radius:10px">${G.devis.visuels[k]?'Chargement…':'Aucune image'}</div>
+    <div class="ligne"><button class="sec petit" data-vs="${k}">Choisir une image</button><input type="file" id="vsf_${k}" accept="image/png,image/jpeg" hidden>${G.devis.visuels[k]?`<button class="lien" data-vsx="${k}">Retirer</button>`:''}</div></div>`).join('')}</div>
+   <div class="erreur" id="vsEr" role="alert"></div>
+   <label for="r_devisTamponActif">Tampon signé sur les devis</label><div class="ligne" style="flex-wrap:nowrap"><select id="r_devisTamponActif" style="flex:1"><option value="oui" ${G.devis.visuels.tamponActif?'selected':''}>Oui</option><option value="non" ${G.devis.visuels.tamponActif?'':'selected'}>Non</option></select><button data-k="devisTamponActif" data-txt="1">Enregistrer</button></div>`:''}</div></details>`);
+  if($('#regDevis'))$('#regDevis').addEventListener('toggle',e=>{S.regDevis=e.target.open});
+  if($('#vs_logo'))brancherVisuels();
+  brancherTete();
+  $$('[data-k]').forEach(b=>b.onclick=async()=>{try{const v=$('#r_'+b.dataset.k).value;if(!b.dataset.txt)JSON.parse(v);await api('enregistrerReglage',S.token,b.dataset.k,v);toast('Réglage enregistré ✓');recharger()}catch(e){toast('Format incorrect : '+e.message)}});
+}
+
+/* ---------- Petites fenêtres ---------- */
+function confirmer(titre,texte,ok){const d=document.createElement('div');d.className='modal';d.innerHTML=`<div role="dialog" aria-modal="true"><h1>${esc(titre)}</h1><p>${esc(texte)}</p><div class="ligne"><button class="go" id="o">Oui</button><button class="sec" id="n">Annuler</button></div></div>`;
+  document.body.appendChild(d);$('#o').onclick=()=>{d.remove();ok()};$('#n').onclick=()=>d.remove();$('#o').focus()}
+function demander(titre,texte,ok){const d=document.createElement('div');d.className='modal';d.innerHTML=`<div role="dialog" aria-modal="true"><h1>${esc(titre)}</h1><p class="mut">${esc(texte)}</p><input id="dq"><div class="ligne" style="margin-top:14px"><button class="go" id="o">Valider</button><button class="sec" id="n">Annuler</button></div></div>`;
+  document.body.appendChild(d);$('#dq').focus();$('#o').onclick=()=>{const v=$('#dq').value.trim();if(!v)return;d.remove();ok(v)};$('#n').onclick=()=>d.remove()}
+function modalMdp(){const d=document.createElement('div');d.className='modal';d.innerHTML=`<div role="dialog" aria-modal="true"><h1>Changer mon mot de passe</h1>
+  <label for="a1">Mot de passe actuel</label><input id="a1" type="password" autocomplete="current-password"><label for="a2">Nouveau mot de passe</label><input id="a2" type="password" autocomplete="new-password"><div class="regles" id="rg2"></div>
+  <div class="ligne" style="margin-top:16px"><button class="go" id="ok">Changer</button><button class="sec" id="an">Annuler</button></div><div class="erreur" id="er" role="alert"></div></div>`;
+  document.body.appendChild(d);brancherRegles('a2','rg2');$('#a1').focus();$('#an').onclick=()=>d.remove();
+  $('#ok').onclick=async()=>{try{await api('changerMotDePasse',S.token,$('#a1').value,$('#a2').value);d.remove();toast('Mot de passe changé ✓')}catch(e){$('#er').textContent=e.message}}}
+
+if(SOC_OK)demarrer().catch(e=>{$('#app').innerHTML='<p style="padding:20px">Erreur de chargement : '+esc(e.message)+'</p>'});
+else $('#app').innerHTML='<div class="accueil"><div><h1>Écran mal installé</h1><p>Le fichier des réglages de la société (societe.js) manque ou est incomplet. Préviens la personne qui a installé le CRM.</p></div></div>';
+</script>
+</body>
+</html>
