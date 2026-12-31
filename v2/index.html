@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.tile.openstreetmap.org https://cdnjs.cloudflare.com; connect-src https://script.google.com https://script.googleusercontent.com https://api-adresse.data.gouv.fr; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.tile.openstreetmap.org https://cdnjs.cloudflare.com; connect-src https://script.google.com https://script.googleusercontent.com https://api-adresse.data.gouv.fr https://data.geopf.fr; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <title>CRM</title>
@@ -162,7 +162,7 @@ details.sec{background:#fff;border:1px solid var(--trait);border-radius:var(--r)
 details.sec summary{cursor:pointer;font-family:Montserrat,system-ui,sans-serif;font-weight:700;padding:13px 0;list-style:none;display:flex;align-items:center;gap:8px}
 details.sec summary::-webkit-details-marker{display:none}
 details.sec summary:after{content:"＋";margin-left:auto;color:var(--doux)}
-details.sec[open] summary:after{content:"－"}
+details.sec[open] summary:after{content:"－"}#ndDet>summary:after{content:"＋"}#ndDet[open]>summary:after{content:"－"}
 details.sec>div{padding-bottom:16px}
 .piece{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #eef2f6}
 .piece:last-child{border:0}
@@ -774,12 +774,17 @@ function modalProduit(p){const G=S.data.reglages.devis,f=p.fiche||{},m=document.
     <div class="grille g3" style="gap:0 14px">${champ('prE35','Etas à 35 °C (%)',f.etas35,'number','min="0" step="1"')}${champ('prE55','Etas à 55 °C (%)',f.etas55,'number','min="0" step="1"')}${champ('prPu','Puissance (kW)',f.puissanceKw,'number','min="0" step="0.1"')}
     ${champ('prS35','SCOP à 35 °C',f.scop35,'number','min="0" step="0.01"')}${champ('prS55','SCOP à 55 °C',f.scop55,'number','min="0" step="0.01"')}${sel('prUs','Usage',f.usage,G.usages)}
     ${champ('prEp','Numéro EPREL',f.eprel,'text','inputmode="numeric"')}${champ('prAg','Numéro d\'agrément',f.agrement)}${champ('prFl','Fluide',f.fluide)}
-    ${champ('prRm','Régulateur : marque',f.regulateurMarque)}${champ('prRr','Régulateur : référence',f.regulateurRef)}${sel('prRc','Régulateur : classe',f.regulateurClasse,G.classes)}</div></div></details>
+    ${champ('prRm','Régulateur : marque',f.regulateurMarque)}${champ('prRr','Régulateur : référence',f.regulateurRef)}${sel('prRc','Régulateur : classe',f.regulateurClasse,G.classes)}</div>
+    ${S.data.reglages.note?`<h3 style="margin:16px 0 4px;font-size:15px">📐 Pour la note de dimensionnement</h3>
+    <p class="mut" style="margin-top:0">Recopie le tableau du fabricant : la puissance de chauffage <b>sans appoint</b>, selon la température dehors. Trois lignes suffisent, par exemple −15, −7 et 2 °C.</p>
+    <table id="prPerf" style="max-width:520px"><thead><tr><th>Température dehors (°C)</th><th>kW, eau à 35 °C</th><th>kW, eau à 55 °C</th></tr></thead><tbody>${Array.from({length:Math.max(5,Math.min(8,(f.perf||[]).length+1))},(x,i)=>(f.perf||[])[i]||['','','']).map((r,i)=>`<tr>${[0,1,2].map(k=>`<td style="padding:3px 6px 3px 0"><input class="prPf" type="number" step="0.1" inputmode="decimal" value="${esc(k&&!Number(r[k])?'':r[k])}" aria-label="${['Température dehors','Puissance à 35 °C','Puissance à 55 °C'][k]}, ligne ${i+1}"></td>`).join('')}</tr>`).join('')}</tbody></table>
+    <div style="max-width:260px">${champ('prTa','La pompe s\'arrête en dessous de (°C)',f.tArret,'number','step="1" placeholder="si le fabricant le dit"')}</div>`:''}</div></details>
    <div class="ligne" style="margin-top:16px"><button class="go gros" id="ok">Enregistrer</button><button class="sec" id="an">Annuler</button></div><div class="erreur" id="er" role="alert"></div></div>`;
   document.body.appendChild(m);$('#an').onclick=()=>m.remove();
   $('#prO').addEventListener('input',()=>{if($('#prO').value.trim().toUpperCase()==='BAR-TH-171')$('#prFiche').open=true});
   $('#ok').onclick=async()=>{const v=k=>$('#'+k).value;try{await api('enregistrerProduit',S.token,{id:p.id,type:v('prT'),reference:v('prR'),marque:v('prM'),categorie:v('prC'),prixTTC:v('prP'),tva:v('prV'),operation:v('prO'),unite:v('prU'),description:v('prD'),actif:p.id?v('prA')==='Oui':true,
-    fiche:{etas35:v('prE35'),etas55:v('prE55'),puissanceKw:v('prPu'),scop35:v('prS35'),scop55:v('prS55'),usage:v('prUs'),eprel:v('prEp'),agrement:v('prAg'),fluide:v('prFl'),regulateurMarque:v('prRm'),regulateurRef:v('prRr'),regulateurClasse:v('prRc')}});m.remove();toast('Catalogue enregistré ✓');await recharger()}catch(e){$('#er').textContent=e.message}}}
+    fiche:{etas35:v('prE35'),etas55:v('prE55'),puissanceKw:v('prPu'),scop35:v('prS35'),scop55:v('prS55'),usage:v('prUs'),eprel:v('prEp'),agrement:v('prAg'),fluide:v('prFl'),regulateurMarque:v('prRm'),regulateurRef:v('prRr'),regulateurClasse:v('prRc'),
+      ...($('#prPerf')?{perf:[...m.querySelectorAll('#prPerf tbody tr')].map(tr=>[...tr.querySelectorAll('input')].map(i=>i.value)),tArret:v('prTa')}:{})}});m.remove();toast('Catalogue enregistré ✓');await recharger()}catch(e){$('#er').textContent=e.message}}}
 function modalAccord(a){const m=document.createElement('div');m.className='modal';const K=Object.keys(CAT_NOMS);
   m.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="tac" style="max-width:640px"><h1 id="tac">${a.id?esc(a.nom):'Nouvel accord'}</h1>
    <div class="grille g2" style="gap:0 14px">${champ('acN','Nom de l\'accord',a.nom)}${champ('acD','Délégataire (écrit sur le devis)',a.delegataire)}</div>
@@ -793,7 +798,7 @@ function modalAccord(a){const m=document.createElement('div');m.className='modal
 
 function blocDevis(d){const V=(S.data.devis||[]).filter(v=>v.dossierId===d.id);
   return `<details class="sec" id="dvBloc" ${V.length?'open':''}><summary>🧾 Devis ${V.length?`<span class="pill">${V.length}</span>`:'<span class="mut" style="font-weight:500">aucun pour l\'instant</span>'}</summary><div>
-   ${V.length?`<div style="overflow-x:auto"><table style="min-width:520px"><thead><tr><th>Numéro</th><th>État</th><th>Total TTC</th><th>Prime CEE</th><th>Reste à payer</th><th></th></tr></thead><tbody>${V.map(v=>`<tr><td><b>${esc(v.numero)}</b><br><span class="mut">${esc(v.date)}</span></td><td>${pillDevis(v.etat)}</td><td>${eurc(v.totalTTC)}</td><td>${v.prime?eurc(v.prime):'—'}</td><td><b>${eurc(v.resteAPayer)}</b></td><td><button class="sec petit" data-dv="${esc(v.id)}">Ouvrir</button></td></tr>`).join('')}</tbody></table></div>`:''}
+   ${V.length?`<div style="overflow-x:auto"><table style="min-width:520px"><thead><tr><th>Numéro</th><th>État</th><th>Total TTC</th><th>Prime CEE</th><th>Reste à payer</th><th></th></tr></thead><tbody>${V.map(v=>`<tr><td><b>${esc(v.numero)}</b><br><span class="mut">${esc(v.date)}</span>${v.note?`<br><span class="mut dvNote">📐 ${esc(v.note.verdict)}${v.note.couverture!==''?' · '+frn(v.note.couverture)+' %':''}</span>`:''}</td><td>${pillDevis(v.etat)}</td><td>${eurc(v.totalTTC)}</td><td>${v.prime?eurc(v.prime):'—'}</td><td><b>${eurc(v.resteAPayer)}</b></td><td><button class="sec petit" data-dv="${esc(v.id)}">Ouvrir</button></td></tr>`).join('')}</tbody></table></div>`:''}
    <button class="${V.length?'sec':'go gros'}" id="dvNew" style="margin-top:10px">＋ Nouveau devis</button></div></details>`}
 function brancherDevis(d){$('#dvNew').onclick=()=>modalDevis(d,null);$$('[data-dv]').forEach(b=>b.onclick=()=>modalDevis(d,b.dataset.dv))}
 async function modalDevis(d,id){let v=null;if(id){try{v=await api('lireDevis',S.token,id)}catch(e){return toast(e.message)}}
@@ -822,22 +827,83 @@ async function modalDevis(d,id){let v=null;if(id){try{v=await api('lireDevis',S.
       ${v.alertes.map(a=>`<div class="alerte dvAl">${esc(a)}</div>`).join('')}
       ${v.bloquants.length?`<div class="alerte rouge" id="dvBl">Avant de l'envoyer, il manque : ${esc(v.bloquants.join(', '))}.</div>`:''}
       <div class="suivante">${suite?`<button class="go gros" id="dvNext" data-e="${esc(suite)}">Passer à : ${esc(suite)} →</button>`:''}<label for="dvEt" class="hide">Autre état du devis</label><select id="dvEt" style="width:auto"><option value="">Autre état…</option>${S.data.reglages.devis.etats.filter(e=>e!==v.etat).map(e=>`<option>${esc(e)}</option>`).join('')}</select></div>
-      <div class="ligne" style="margin-top:12px"><button class="sec" id="dvVoir">Voir le devis</button><button class="sec" id="dvPdf">Télécharger le PDF</button>${brouillon?'':'<button class="sec" id="dvFe">Fermer</button>'}</div>`:''}</div>`;
+      <div class="ligne" style="margin-top:12px"><button class="sec" id="dvVoir">Voir le devis</button><button class="sec" id="dvPdf">Télécharger le PDF</button>${brouillon?'':'<button class="sec" id="dvFe">Fermer</button>'}</div>
+      ${S.data.reglages.note&&aUnePac(v)?`<details class="sec" id="ndBloc" style="margin-top:14px"><summary style="flex-wrap:wrap;row-gap:4px">📐 Note de dimensionnement <span id="ndPill"></span></summary><div id="ndCorps"><p class="mut">Chargement…</p></div></details>`:''}`:''}</div>`;
     brancher()};
   const lire=()=>({id:v?v.id:undefined,dossierId:d.id,accordId:$('#dvAc').value,notes:$('#dvNo').value,logement:$('#dvLo').value,surface:$('#dvSu').value,application:$('#dvAp').value,coupDePouce:$('#dvCp').value===''?undefined:$('#dvCp').value==='true',
     lignes:[...m.querySelectorAll('.dvL')].map(x=>({catalogueId:x.querySelector('.dvC').value,quantite:x.querySelector('.dvQ').value,prixTTC:x.querySelector('.dvP').value})).filter(l=>l.catalogueId)});
   const erreur=t=>{if($('#dvEr'))$('#dvEr').textContent=t;else toast(t)};
   const apres=async(r,message)=>{v=r;toast(message);await recharger();ouvrir(d.id);dessinerDevis()};
-  const brancher=()=>{$$('#dvModal #dvFe').forEach(b=>b.onclick=()=>m.remove());
+  const brancher=()=>{$$('#dvModal #dvFe').forEach(b=>b.onclick=()=>m.remove());brancherNote();
     if($('#dvAdd'))$('#dvAdd').onclick=()=>{const n=m.querySelectorAll('.dvL').length;if(n>=15)return erreur('15 lignes au plus par devis.');$('#dvLignes').insertAdjacentHTML('beforeend',ligne({quantite:1},n));brancherLignes()};
     brancherLignes();
-    if($('#dvSv'))$('#dvSv').onclick=async()=>{erreur('');$('#dvSv').disabled=true;try{await apres(await api('enregistrerDevis',S.token,lire()),'Devis calculé ✓')}catch(e){erreur(e.message);if($('#dvSv'))$('#dvSv').disabled=false}};
+    if($('#dvSv'))$('#dvSv').onclick=async()=>{erreur('');$('#dvSv').disabled=true;const avait=!!(v&&((S.data.devis||[]).find(x=>x.id===v.id)||{}).note);
+      try{const r=await api('enregistrerDevis',S.token,lire());await apres(r,avait&&!r.note?'Devis calculé ✓ La pompe a changé : la note de dimensionnement est à refaire.':'Devis calculé ✓')}catch(e){erreur(e.message);if($('#dvSv'))$('#dvSv').disabled=false}};
     const etat=async e=>{erreur('');try{await apres(await api('etatDevis',S.token,v.id,e),'Devis : '+e)}catch(er){erreur(er.message)}};
     if($('#dvNext'))$('#dvNext').onclick=()=>etat($('#dvNext').dataset.e);if($('#dvEt'))$('#dvEt').onchange=e=>{if(e.target.value)etat(e.target.value)};
     if($('#dvVoir'))$('#dvVoir').onclick=()=>voirDevis(v.id);
     if($('#dvPdf'))$('#dvPdf').onclick=async()=>{toast('Préparation du PDF…');try{const r=await api('pdfDevis',S.token,v.id);const a=document.createElement('a');a.href=`data:${r.type};base64,${r.base64}`;a.download=r.nom;a.click()}catch(e){erreur('Le PDF n\'a pas pu être préparé. Utilise « Voir le devis » puis « Imprimer ».')}}};
+  const brancherNote=()=>{if(!$('#ndBloc'))return;const b=$('#ndBloc'),charger=()=>{if(!b.dataset.vu){b.dataset.vu=1;blocNote(v,d)}};
+    const n=((S.data.devis||[]).find(x=>x.id===v.id)||{}).note;$('#ndPill').innerHTML=n?pillNote(n.verdict,n.couverture):`<span class="mut" style="font-weight:500">${noteAutreOperation(v)?'pas pour cette opération':'à faire'}</span>`;
+    b.addEventListener('toggle',()=>{if(b.open)charger()})};
   const brancherLignes=()=>m.querySelectorAll('.dvX').forEach(b=>b.onclick=()=>{if(m.querySelectorAll('.dvL').length>1)b.closest('.dvL').remove();else{const x=b.closest('.dvL');x.querySelector('.dvC').value='';x.querySelector('.dvP').value=''}});
   dessinerDevis()}
+/* ---------- Note de dimensionnement de la pompe à chaleur : le serveur calcule, l'écran pose les questions et montre le résultat ---------- */
+const lignePac=v=>{const L=v.lignes||[];return L.find(l=>l.operation==='BAR-TH-171')||L.find(l=>/^BAR-TH-1(72|79)$/.test(l.operation||'')||(l.fiche&&(l.fiche.perf||l.fiche.etas35||l.fiche.etas55||l.fiche.puissanceKw)))||null};
+const aUnePac=v=>!!lignePac(v);
+const noteAutreOperation=v=>{const l=lignePac(v);return !!(l&&l.operation&&l.operation!=='BAR-TH-171')}; // le serveur dit pourquoi : la note du CRM suit la fiche BAR-TH-171
+const pillNote=(verdict,couv)=>`<span class="pill ${verdict==='Adaptée'?'p-vert':verdict==='Non évaluable'?'p-orange':'p-rouge'}">${esc(verdict)}${couv!==''&&couv!=null?' · '+frn(couv)+' %':''}</span>`;
+const degres=t=>frn(t).replace('-','−')+' °C';
+/* Altitude d'une adresse : la position vient du service d'adresses de l'État, l'altitude du service de l'IGN (même hôte, data.geopf.fr). L'adresse part sans le nom du client. Gardé en mémoire le temps de la session. */
+const ALTI={};
+async function altitudeAdresse(d){const cle=[d.adresse,d.cp,d.ville].join('|');if(ALTI[cle])return ALTI[cle];
+  const cp=String(d.cp||'').trim();if(!/^\d{5}$/.test(cp))return null;
+  const chercher=async q=>{const j=await (await fetch('https://data.geopf.fr/geocodage/search?limit=1&q='+encodeURIComponent(q),{credentials:'omit',referrerPolicy:'no-referrer'})).json(),f=j&&j.features&&j.features[0],p=f&&f.properties||{};
+    return f&&f.geometry&&Array.isArray(f.geometry.coordinates)&&String(p.postcode||'').slice(0,2)===cp.slice(0,2)&&Number(p.score)>=0.5?f:null}; // même département que le client, et une adresse assez ressemblante
+  let f=d.adresse?await chercher([d.adresse,cp,d.ville].filter(Boolean).join(' ')):null,precis=!!f;
+  if(!f)f=await chercher([cp,d.ville].filter(Boolean).join(' '));
+  if(!f)return null;
+  const lon=Number(f.geometry.coordinates[0]),lat=Number(f.geometry.coordinates[1]);if(!isFinite(lon)||!isFinite(lat))return null;
+  const a=await (await fetch('https://data.geopf.fr/altimetrie/1.0/calcul/alti/rest/elevation.json?lon='+lon+'&lat='+lat+'&resource=ign_rge_alti_wld&zonly=true',{credentials:'omit',referrerPolicy:'no-referrer'})).json(),z=Number(a&&a.elevations&&a.elevations[0]);
+  if(!isFinite(z)||z<-20||z>4800)return null;
+  return ALTI[cle]={altitude:Math.round(z),precis}}
+async function blocNote(v,d){const z=$('#ndCorps');let I;try{I=await api('lireNote',S.token,v.id)}catch(e){z.innerHTML=`<p class="mut">${esc(e.message)}</p>`;return}
+  const n=I.note||{},R0=n.resultat||{},D=I.depart,val=(k,def)=>n[k]!==undefined&&n[k]!==''?n[k]:def;
+  const connue=I.isolations.find(x=>x.nom===n.isolation&&Number(x.g)===Number(n.g));
+  const kw=`<div><label for="ndKw">Puissance de la pompe sans appoint, par grand froid (kW)</label><input id="ndKw" type="number" min="0" max="200" step="0.01" value="${esc(R0.source==='saisie'?R0.puissance:'')}" placeholder="${I.pac.tableau?'laisse vide : lue dans le tableau':'fiche technique du fabricant'}"><div class="mut" style="font-size:13px;margin-top:4px">${I.pac.tableau?'Laisse vide : elle est lue dans le tableau du fabricant.':'À lire dans la fiche technique du fabricant, à la température de base.'}</div></div>`;
+  z.innerHTML=`<p class="mut" style="margin-top:0">Demandée pour la prime (fiche BAR-TH-171) : elle compare la puissance de la pompe aux pertes de chaleur de la maison, le jour le plus froid. À remettre au client avec le devis.</p>
+   <p style="margin:0 0 10px"><b>${esc([I.pac.marque,I.pac.reference].filter(Boolean).join(' — '))}</b>${I.pac.tableau?' · <span style="color:#2f7a22;font-weight:700">tableau du fabricant rempli ✓</span>':''}</p>
+   <div class="grille" style="gap:0 14px"><div><label for="ndIs">Type de logement</label><select id="ndIs"><option value="">Choisir…</option>${I.isolations.map((x,i)=>`<option value="${i}" ${connue===x?'selected':''}>${esc(x.nom)} (G = ${frn(x.g)})</option>`).join('')}<option value="autre" ${n.g&&!connue?'selected':''}>Autre : je saisis G</option></select></div>${I.pac.tableau?'':kw}</div>
+   <p id="ndLieu" style="margin:8px 0 4px;font-weight:600" aria-live="polite"></p>
+   <details id="ndDet" style="margin:6px 0 2px"><summary style="cursor:pointer;color:var(--bleu);font-weight:600;padding:6px 0">Détails déjà remplis (surface, altitude, températures…)</summary>
+   <div class="grille g3" style="gap:0 14px;margin-top:6px">${champ('ndSu','Surface chauffée par la pompe (m²)',val('surface',D.surface),'number','min="0" step="1"')}${champ('ndHa','Hauteur sous plafond (m)',val('hauteur',D.hauteur),'number','min="1.8" max="6" step="0.05"')}${champ('ndTi','Température dedans (°C)',val('tInt',D.tInt),'number','min="15" max="25" step="0.5"')}
+   ${sel('ndRe','Émetteurs',val('regime',D.regime),[['basse','Plancher chauffant (eau à 35 °C)'],['moyenne','Radiateurs (eau à 55 °C)']])}${champ('ndAl','Altitude de la maison (m)',n.tBaseSaisie?'':val('altitude',''),'number','min="0" max="4000" step="1"')}
+   <div><label for="ndTb">Température de base (°C)</label><input id="ndTb" type="number" min="-30" max="5" step="1" value="${esc(n.tBaseSaisie?n.tBase:'')}" placeholder="laisse vide : proposée"></div>
+   ${champ('ndG','Coefficient G',n.g===undefined?'':n.g,'number','min="0.1" max="4" step="0.01"')}${champ('ndAp','Appoint électrique (kW)',val('appointKw',''),'number','min="0" max="50" step="0.5" placeholder="facultatif"')}${I.pac.tableau?kw:''}</div></details>
+   <div class="ligne" style="margin-top:12px"><button class="go" id="ndOk">${I.note?'Recalculer la note':'Calculer la note'}</button></div><div class="erreur" id="ndEr" role="alert"></div><div id="ndRes"></div>`;
+  let auto=n.altitudeAuto===true,etat=n.altitude!==undefined&&n.altitude!==''||n.tBaseSaisie?'':'cherche';
+  const proposer=()=>{const a=$('#ndAl').value,i=a===''?-1:Number(a)<=200?0:Math.ceil(Number(a)/200)-1,t=i<0?null:I.tBases[i];
+    $('#ndLieu').textContent=$('#ndTb').value!==''?'Jour le plus froid : '+degres($('#ndTb').value)+', saisi par toi.'
+      :a===''?(etat==='cherche'?'Je cherche l\'altitude de la maison avec son adresse…':'Altitude non trouvée : tape-la dans « Détails ».')
+      :'Altitude : '+frn(Math.round(Number(a)))+' m'+(auto?' (trouvée avec l\'adresse)':'')+' · '+(t==null?'pas de température proposée à cette altitude : tape-la dans « Détails ».':'jour le plus froid : '+degres(t)+' (département '+I.dep+', zone '+I.zone+').')};
+  $('#ndAl').addEventListener('input',()=>{auto=false;etat='';proposer()});$('#ndTb').addEventListener('input',proposer);proposer();
+  if(etat==='cherche')altitudeAdresse(d).then(x=>{if(!$('#ndAl')||$('#ndAl').value!=='')return;etat='';if(x){$('#ndAl').value=x.altitude;auto=true}else $('#ndDet').open=true;proposer()}).catch(()=>{if(!$('#ndAl'))return;etat='';if($('#ndAl').value==='')$('#ndDet').open=true;proposer()});
+  $('#ndIs').onchange=()=>{const x=I.isolations[$('#ndIs').value];if(x)$('#ndG').value=x.g;else if($('#ndIs').value==='autre'){$('#ndDet').open=true;$('#ndG').focus()}};
+  $('#ndG').addEventListener('input',()=>{const g=$('#ndG').value,i=I.isolations.findIndex(x=>Number(x.g)===Number(g));$('#ndIs').value=g===''?'':i>=0?i:'autre'});
+  const montrer=N=>{const r=N.resultat,ok=r.verdict==='Adaptée',nsp=r.verdict==='Non évaluable';
+    $('#ndRes').innerHTML=`<div class="alerte ${ok?'':nsp?'':'rouge'}" id="ndVerdict" style="${ok?'background:#f1f9ee;border-color:#cfe8c6':''}">${pillNote(r.verdict,r.couverture)} ${nsp?esc(r.raison):`La maison perd <b>${frn(r.deperditions)} kW</b> à ${degres(r.tEval)}. La pompe en donne <b>${frn(r.puissance)} kW</b> sans appoint${r.avecAppoint!==''?', '+frn(r.avecAppoint)+' % avec l\'appoint':''}. ${ok?'C\'est bon : entre '+I.seuils.min+' % et '+I.seuils.max+' %':r.verdict==='Sous-dimensionnée'?'Trop petite : il faut au moins '+I.seuils.min+' %':'Trop grande : pas plus de '+I.seuils.max+' %'} (de ${frn(r.min)} à ${frn(r.max)} kW).${r.manque?' Appoint à prévoir par grand froid : '+frn(r.manque)+' kW.':''}`}</div>
+     <div class="ligne"><button class="sec" id="ndVoir">Voir la note</button><button class="sec" id="ndPdf">Télécharger le PDF</button><span class="mut" style="font-size:13px">Faite le ${esc(N.date||'')} par ${esc(N.par||'')}</span></div>`;
+    $('#ndPill').innerHTML=pillNote(r.verdict,r.couverture);$('#ndVoir').onclick=()=>voirNote(v.id);
+    $('#ndPdf').onclick=async()=>{toast('Préparation du PDF…');try{const f=await api('pdfNote',S.token,v.id);const a=document.createElement('a');a.href=`data:${f.type};base64,${f.base64}`;a.download=f.nom;a.click()}catch(e){$('#ndEr').textContent='Le PDF n\'a pas pu être préparé. Utilise « Voir la note » puis « Imprimer ».'}}};
+  if(I.note)montrer(I.note);
+  $('#ndOk').onclick=async()=>{$('#ndEr').textContent='';$('#ndOk').disabled=true;const x=I.isolations[$('#ndIs').value];
+    try{const N=await api('enregistrerNote',S.token,v.id,{surface:$('#ndSu').value,hauteur:$('#ndHa').value,tInt:$('#ndTi').value,isolation:x&&Number(x.g)===Number($('#ndG').value)?x.nom:'',g:$('#ndG').value,regime:$('#ndRe').value,altitude:$('#ndAl').value,altitudeAuto:auto&&$('#ndAl').value!=='',tBase:$('#ndTb').value,appointKw:$('#ndAp').value,puissanceKw:$('#ndKw').value});
+      montrer(N);$('#ndOk').textContent='Recalculer la note';toast('Note calculée ✓');const dv=(S.data.devis||[]).find(y=>y.id===v.id);if(dv)dv.note={verdict:N.resultat.verdict,couverture:N.resultat.couverture}}
+    catch(e){$('#ndEr').textContent=e.message;if(/altitude|température de base/i.test(e.message))$('#ndDet').open=true}
+    $('#ndOk').disabled=false}}
+async function voirNote(id){let r;try{r=await api('documentNote',S.token,id)}catch(e){return toast(e.message)}
+  const m=document.createElement('div');m.className='modal apercu';m.innerHTML=`<div role="dialog" aria-modal="true" aria-label="Note de dimensionnement du devis ${esc(r.numero)}" style="max-width:880px;padding:0"><div class="ligne entre noprint" style="padding:14px 18px;border-bottom:1px solid var(--trait)"><b>Note de dimensionnement · ${esc(r.numero)}</b><div class="ligne"><button class="go" id="apI">Imprimer ou enregistrer en PDF</button><button class="sec" id="apF">Fermer</button></div></div><div id="apDoc"></div></div>`;
+  document.body.appendChild(m);m.querySelector('#apDoc').innerHTML=r.html;m.querySelector('#apF').onclick=()=>m.remove();m.querySelector('#apI').onclick=()=>window.print();m.onclick=e=>{if(e.target===m)m.remove()}}
 /* Logo et tampon signé : l'écran enlève les marges vides de l'image et la réduit avant de l'envoyer ; le serveur la range dans le Drive privé de la société. */
 async function imageNette(f,hMax){const src=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result));r.onerror=()=>ko(new Error('Fichier illisible.'));r.readAsDataURL(f)});
   const im=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error('Ce fichier n\'est pas une image lisible (PNG ou JPEG).'));i.src=src});
