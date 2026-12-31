@@ -360,13 +360,13 @@ async function deco(expire){if(S.token&&!expire){try{await api('deconnexion',S.t
 
 /* ---------- Navigation ---------- */
 const MENUS={
- pdg:[['Accueil','accueil'],['Leads','appel'],['Dossiers','dossiers'],['Planning','planning'],['Fournisseurs','camion'],['Catalogue','catalogue'],['Régies','regies'],['Commissions','euro'],['Équipe','comptes'],['Connexions','journal'],['Réglages','reglages']],
+ pdg:[['Accueil','accueil'],['Leads','appel'],['Dossiers','dossiers'],['Planning','planning'],['Fournisseurs','camion'],['Catalogue','catalogue'],['Factures','euro'],['Régies','regies'],['Commissions','euro'],['Équipe','comptes'],['Connexions','journal'],['Réglages','reglages']],
  telepro:[['Mes leads','appel'],['Mes clients','dossiers']],
  regie:[['Mon espace','accueil'],['Mes dossiers','dossiers']],
  poseur:[['Mes chantiers','planning']]};
 async function recharger(){const J=S.data&&S.data.jour;let d;try{d=await api('charger',S.token);S.horsLigne=false}catch(e){if(e.reseau&&S.data&&S.data.moi&&S.data.moi.role==='poseur'){S.horsLigne=true;appliquerFile(S.base||S.data);dessiner();return}throw e}
   if(d.moi.role==='poseur'){memoriserPoseur(d);d=appliquerFile(d)}if(J&&d.jour)['appels','joints','interesses'].forEach(k=>d.jour[k]=Math.max(d.jour[k]||0,J[k]||0));S.data=d;dessiner()}
-function dessiner(){const r=S.data.moi.role,M=MENUS[r];if(!S.vue||!M.some(m=>m[0]===S.vue))S.vue=M[0][0];
+function dessiner(){const r=S.data.moi.role,M=MENUS[r].filter(m=>m[0]!=='Factures'||S.data.reglages.facture);if(!S.vue||!M.some(m=>m[0]===S.vue))S.vue=M[0][0];
   const nouveaux=S.data.dossiers.filter(d=>d.etape===S.data.reglages.etapes[0]).length;
   $('#app').innerHTML=`<div class="app"><aside class="cote"><div class="logo">${LOGO}</div><nav class="nav" aria-label="Menu">
   ${M.map(([n,i])=>`<button data-v="${esc(n)}" class="${n===S.vue?'on':''}" ${n===S.vue?'aria-current="page"':''}>${ico(i)}<span>${esc(n)}</span>${n==='Dossiers'&&r==='pdg'&&nouveaux?`<span class="badge">${nouveaux}</span>`:''}${(n==='Mes leads'||n==='Leads')&&(S.data.leads||[]).length?`<span class="badge">${S.data.leads.length}</span>`:''}</button>`).join('')}</nav>
@@ -374,7 +374,7 @@ function dessiner(){const r=S.data.moi.role,M=MENUS[r];if(!S.vue||!M.some(m=>m[0
   <main id="m"></main></div><div id="couche"></div>`;
   $$('.nav button').forEach(b=>b.onclick=()=>{S.vue=b.dataset.v;dessiner();window.scrollTo(0,0)});
   $('#out').onclick=e=>{e.preventDefault();deco()};$('#mdp').onclick=e=>{e.preventDefault();modalMdp()};
-  ({'Accueil':vueAccueil,'Dossiers':vueDossiers,'Mes dossiers':vueDossiers,'Mes clients':vueDossiers,'Leads':vueLeadsDirection,'Mes leads':vueMesLeads,'Régies':vueRegies,'Commissions':vueCommissions,'Équipe':vueEquipe,'Connexions':vueConnexions,'Réglages':vueReglages,'À appeler':vueAppels,'Mon espace':vueRegie,'Planning':vuePlanning,'Fournisseurs':vueFournisseurs,'Catalogue':vueCatalogue,'Mes chantiers':vueChantiers})[S.vue]();
+  ({'Accueil':vueAccueil,'Dossiers':vueDossiers,'Mes dossiers':vueDossiers,'Mes clients':vueDossiers,'Leads':vueLeadsDirection,'Mes leads':vueMesLeads,'Régies':vueRegies,'Commissions':vueCommissions,'Équipe':vueEquipe,'Connexions':vueConnexions,'Réglages':vueReglages,'À appeler':vueAppels,'Mon espace':vueRegie,'Planning':vuePlanning,'Fournisseurs':vueFournisseurs,'Catalogue':vueCatalogue,'Factures':vueFactures,'Mes chantiers':vueChantiers})[S.vue]();
   if(r==='regie')popupAlertes();
 }
 function tete(titre,sous,droite){return `<div class="tete ligne entre"><div><h1>${titre}</h1>${sous?`<p class="mut">${sous}</p>`:''}</div>
@@ -496,6 +496,7 @@ async function ouvrir(id){const R=S.data.moi.role,G=S.data.reglages;const d=id?S
    ${sel('proprietaireOccupant','Propriétaire occupant',d.proprietaireOccupant,['Oui','Non'])}${sel('maisonPlus2ans','Maison de plus de 2 ans',d.maisonPlus2ans,['Oui','Non'])}${champ('dateVisite','Visite technique',isoDate(d.dateVisite),'datetime-local')}</div></div></details>
   ${R==='pdg'?`<details class="sec" ${id&&!d.regieId?'open':''}><summary>🤝 Affectation</summary><div><div class="grille g2" style="gap:0 14px">${sel('regieId','Régie',d.regieId,S.data.regies.map(r=>[r.id,r.nom]))}${sel('teleproId','Télépro',d.teleproId,tele.map(u=>[u.id,u.nom]))}</div></div></details>`:''}
   ${R==='pdg'&&id&&G.devis?blocDevis(d):''}
+  ${R==='pdg'&&id&&G.facture?blocFactures(d):''}
   ${R==='pdg'&&id?blocPose(d):''}
   ${R==='pdg'&&id&&G.contrat?blocContrat(d):''}
   <details class="sec"><summary>📝 Notes</summary><div><textarea id="notes" rows="3" aria-label="Notes">${esc(d.notes)}</textarea></div></details>
@@ -504,7 +505,7 @@ async function ouvrir(id){const R=S.data.moi.role,G=S.data.reglages;const d=id?S
   ${id&&R!=='regie'?`<details class="sec"><summary>📞 Appels</summary><div id="ap" class="mut">Chargement…</div></details>`:''}
   ${id&&R==='pdg'?`<details class="sec"><summary>🕓 Historique</summary><div id="hi" class="mut">Chargement…</div></details>`:''}
   </div></div>`;
-  const fermer=()=>$('#couche').innerHTML='';$('#fer').onclick=fermer;if(R==='pdg'&&id)brancherPose(d);if($('#sySv'))brancherContrat(d);if($('#dvNew'))brancherDevis(d);$('.panneau').onclick=e=>{if(e.target.classList.contains('panneau'))fermer()};
+  const fermer=()=>$('#couche').innerHTML='';$('#fer').onclick=fermer;if(R==='pdg'&&id)brancherPose(d);if($('#sySv'))brancherContrat(d);if($('#dvNew'))brancherDevis(d);if($('#faBloc'))brancherFactures(d);$('.panneau').onclick=e=>{if(e.target.classList.contains('panneau'))fermer()};
   document.onkeydown=e=>{if(e.key==='Escape'&&$('.panneau'))fermer()};
   const majProfil=()=>{const c=profil($('#cp').value,$('#nbPersonnes').value,$('#rfr').value);$('#prof').innerHTML=c?pill(c)+(c==='rose'?' <span class="mut">reste à charge</span>':''):'<span class="mut">rentre le revenu et les personnes</span>'};
   ['cp','nbPersonnes','rfr'].forEach(k=>$('#'+k).addEventListener('input',majProfil));
@@ -820,14 +821,15 @@ async function modalDevis(d,id){let v=null;if(id){try{v=await api('lireDevis',S.
        ${sel('dvAp','Émetteurs',cee?cee.application:'',[['basse','Plancher chauffant (basse température)'],['moyenne','Radiateurs (moyenne ou haute température)']])}${sel('dvCp','Remplace une chaudière au fioul, au gaz ou au charbon',cee?(cee.demande?'true':'false'):'',[['true','Oui'],['false','Non']])}</div></div></details>
       <div class="ligne" style="margin-top:14px"><button class="go gros" id="dvSv">${v?'Enregistrer et recalculer':'Calculer le devis'}</button><button class="sec" id="dvFe">Fermer</button></div>`
      :`<table><thead><tr><th>Détail</th><th>Qté</th><th>Total TTC</th></tr></thead><tbody>${L.map(l=>`<tr><td><b>${esc(l.reference)}</b></td><td>${frn(l.quantite)}</td><td>${eurc(l.totalTTC)}</td></tr>`).join('')}</tbody></table>
-      <p class="mut">Ce devis n'est plus un brouillon : pour le modifier, remets-le en brouillon avec « Autre état… ».</p>`}
+      <p class="mut">${v&&factureDuDevis(v.id)?'Ce devis est facturé : il ne change plus. Pour le reprendre, annule d\'abord la facture par un avoir.':'Ce devis n\'est plus un brouillon : pour le modifier, remets-le en brouillon avec « Autre état… ».'}</p>`}
      <div class="erreur" id="dvEr" role="alert"></div>
      ${v?`<div class="grille g3" style="margin-top:16px;gap:10px"><div class="kpi"><div class="num" id="dvTtc" style="font-size:24px;white-space:nowrap">${eurc(v.totalTTC)}</div><div class="l">total TTC</div></div><div class="kpi"><div class="num" id="dvPrime" style="color:#2f7a22;font-size:24px;white-space:nowrap">${v.prime?'− '+eurc(v.prime):'—'}</div><div class="l">prime CEE${cee&&cee.kwhCumac?' · '+Number(cee.kwhCumac).toLocaleString('fr-FR')+' kWh cumac':''}</div></div><div class="kpi"><div class="num" id="dvReste" style="font-size:24px;white-space:nowrap">${eurc(v.resteAPayer)}</div><div class="l">reste à payer</div></div></div>
       ${cee&&cee.kwhCumac?`<p class="mut" id="dvDetail" style="margin:8px 0 0">Catégorie de revenus : ${esc((CAT_NOMS[c.categorie]||'').toLowerCase())} · zone ${esc(cee.zone)} · fiche ${Number(cee.fiche).toLocaleString('fr-FR')} kWh cumac${cee.coupDePouce?' · Coup de pouce × '+frn(cee.coef)+(cee.forfait?' + '+Number(cee.forfait).toLocaleString('fr-FR'):'')+(cee.plafonne?' (plafonné)':''):' · sans Coup de pouce'}${c.taux?' · '+frn(c.taux)+' € par MWh cumac':''}</p>`:''}
       ${v.alertes.map(a=>`<div class="alerte dvAl">${esc(a)}</div>`).join('')}
       ${v.bloquants.length?`<div class="alerte rouge" id="dvBl">Avant de l'envoyer, il manque : ${esc(v.bloquants.join(', '))}.</div>`:''}
-      <div class="suivante">${suite?`<button class="go gros" id="dvNext" data-e="${esc(suite)}">Passer à : ${esc(suite)} →</button>`:''}<label for="dvEt" class="hide">Autre état du devis</label><select id="dvEt" style="width:auto"><option value="">Autre état…</option>${S.data.reglages.devis.etats.filter(e=>e!==v.etat).map(e=>`<option>${esc(e)}</option>`).join('')}</select></div>
+      <div class="suivante" ${factureDuDevis(v.id)?'style="display:none"':''}>${suite?`<button class="go gros" id="dvNext" data-e="${esc(suite)}">Passer à : ${esc(suite)} →</button>`:''}<label for="dvEt" class="hide">Autre état du devis</label><select id="dvEt" style="width:auto"><option value="">Autre état…</option>${S.data.reglages.devis.etats.filter(e=>e!==v.etat).map(e=>`<option>${esc(e)}</option>`).join('')}</select></div>
       <div class="ligne" style="margin-top:12px"><button class="sec" id="dvVoir">Voir le devis</button><button class="sec" id="dvPdf">Télécharger le PDF</button>${brouillon?'':'<button class="sec" id="dvFe">Fermer</button>'}</div>
+      ${S.data.reglages.facture&&v.etat==='Signé'?(fa=>`<div class="ligne" id="dvFa" style="margin-top:12px">${fa?`<span class="mut">Facturé : ${esc(fa.numero)} du ${esc(fa.date)}</span><button class="sec" id="dvFaO">Ouvrir la facture</button>`:`<button class="go gros" id="dvFaN">🧾 Faire la facture</button>`}</div>`)(factureDuDevis(v.id)):''}
       ${S.data.reglages.note&&aUnePac(v)?`<details class="sec" id="ndBloc" style="margin-top:14px"><summary style="flex-wrap:wrap;row-gap:4px">📐 Note de dimensionnement <span id="ndPill"></span></summary><div id="ndCorps"><p class="mut">Chargement…</p></div></details>`:''}`:''}</div>`;
     brancher()};
   const lire=()=>({id:v?v.id:undefined,dossierId:d.id,accordId:$('#dvAc').value,notes:$('#dvNo').value,logement:$('#dvLo').value,surface:$('#dvSu').value,application:$('#dvAp').value,coupDePouce:$('#dvCp').value===''?undefined:$('#dvCp').value==='true',
@@ -842,12 +844,73 @@ async function modalDevis(d,id){let v=null;if(id){try{v=await api('lireDevis',S.
     const etat=async e=>{erreur('');try{await apres(await api('etatDevis',S.token,v.id,e),'Devis : '+e)}catch(er){erreur(er.message)}};
     if($('#dvNext'))$('#dvNext').onclick=()=>etat($('#dvNext').dataset.e);if($('#dvEt'))$('#dvEt').onchange=e=>{if(e.target.value)etat(e.target.value)};
     if($('#dvVoir'))$('#dvVoir').onclick=()=>voirDevis(v.id);
+    if($('#dvFaN'))$('#dvFaN').onclick=()=>modalNouvelleFacture(d,v.id);if($('#dvFaO'))$('#dvFaO').onclick=()=>{const fa=factureDuDevis(v.id);m.remove();if(fa)modalFacture(d,fa.id)};
     if($('#dvPdf'))$('#dvPdf').onclick=async()=>{toast('Préparation du PDF…');try{const r=await api('pdfDevis',S.token,v.id);const a=document.createElement('a');a.href=`data:${r.type};base64,${r.base64}`;a.download=r.nom;a.click()}catch(e){erreur('Le PDF n\'a pas pu être préparé. Utilise « Voir le devis » puis « Imprimer ».')}}};
   const brancherNote=()=>{if(!$('#ndBloc'))return;const b=$('#ndBloc'),charger=()=>{if(!b.dataset.vu){b.dataset.vu=1;blocNote(v,d)}};
     const n=((S.data.devis||[]).find(x=>x.id===v.id)||{}).note;$('#ndPill').innerHTML=n?pillNote(n.verdict,n.couverture):`<span class="mut" style="font-weight:500">${noteAutreOperation(v)?'pas pour cette opération':'à faire'}</span>`;
     b.addEventListener('toggle',()=>{if(b.open)charger()})};
   const brancherLignes=()=>m.querySelectorAll('.dvX').forEach(b=>b.onclick=()=>{if(m.querySelectorAll('.dvL').length>1)b.closest('.dvL').remove();else{const x=b.closest('.dvL');x.querySelector('.dvC').value='';x.querySelector('.dvP').value=''}});
   dessinerDevis()}
+/* ---------- Factures : faites depuis un devis signé. Une facture ne se modifie plus : si elle est fausse, on l'annule par un avoir et on la refait. Le serveur fait tout ; l'écran ne montre la facture que si le serveur de la société la connaît. ---------- */
+const factureDuDevis=id=>(S.data.factures||[]).find(f=>f.devisId===id&&f.type==='facture'&&f.etat!=='Annulée');
+const pillFacture=f=>f.type==='avoir'?'<span class="pill">Avoir</span>':`<span class="pill ${f.etat==='Payée'?'p-vert':f.etat==='Annulée'||f.enRetard?'p-rouge':'p-orange'}">${esc(f.etat==='À payer'&&f.enRetard?'En retard':f.etat)}</span>`;
+const moinsF=(f,n)=>(f.type==='avoir'?'− ':'')+eurc(n);
+const ligneFacture=(f,client)=>`<tr><td><b>${esc(f.numero)}</b><br><span class="mut">${esc(f.date)}</span>${f.type==='avoir'?`<br><span class="mut">annule ${esc(f.avoirDe)}</span>`:''}</td>${client!==undefined?`<td>${esc(client)}</td>`:''}<td>${pillFacture(f)}${f.etat==='Payée'?`<br><span class="mut">le ${esc(f.payeLe)}</span>`:f.etat==='À payer'?`<br><span class="mut">${f.echeance===f.date?'à réception':'avant le '+esc(f.echeance)}</span>`:''}</td><td>${moinsF(f,f.totalTTC)}</td><td>${f.prime?eurc(f.prime):'—'}</td><td><b>${moinsF(f,f.resteAPayer)}</b></td><td><button class="sec petit" data-fa="${esc(f.id)}">Ouvrir</button></td></tr>`;
+const kpisFacture=(f,x)=>`<div class="grille g3" style="gap:10px"><div class="kpi"><div class="num" style="font-size:22px;white-space:nowrap">${moinsF(f,x.totalTTC)}</div><div class="l">total TTC</div></div><div class="kpi"><div class="num" style="color:#2f7a22;font-size:22px;white-space:nowrap">${x.prime?(f.type==='avoir'?'':'− ')+eurc(x.prime):'—'}</div><div class="l">prime CEE</div></div><div class="kpi"><div class="num" style="font-size:22px;white-space:nowrap">${moinsF(f,x.resteAPayer)}</div><div class="l">${f.type==='avoir'?'net de l\'avoir':'reste à payer'}</div></div></div>`;
+function blocFactures(d){const F=(S.data.factures||[]).filter(f=>f.dossierId===d.id),V=(S.data.devis||[]).filter(v=>v.dossierId===d.id&&v.etat==='Signé'&&!factureDuDevis(v.id));
+  if(!F.length&&!V.length)return '';
+  return `<details class="sec" id="faBloc" open><summary>💶 Factures ${F.length?`<span class="pill">${F.length}</span>`:'<span class="mut" style="font-weight:500">à faire</span>'}</summary><div>
+   ${F.length?`<div style="overflow-x:auto"><table style="min-width:520px"><thead><tr><th>Numéro</th><th>État</th><th>Total TTC</th><th>Prime CEE</th><th>Reste à payer</th><th></th></tr></thead><tbody>${F.map(f=>ligneFacture(f)).join('')}</tbody></table></div>`:''}
+   ${V.map(v=>`<button class="go gros" data-fa-dv="${esc(v.id)}" style="margin-top:10px">🧾 Faire la facture du devis ${esc(v.numero)}</button>`).join('')}</div></details>`}
+function brancherFactures(d){$$('#faBloc [data-fa]').forEach(b=>b.onclick=()=>modalFacture(d,b.dataset.fa));$$('#faBloc [data-fa-dv]').forEach(b=>b.onclick=()=>modalNouvelleFacture(d,b.dataset.faDv))}
+function modalNouvelleFacture(d,devisId){const v=(S.data.devis||[]).find(x=>x.id===devisId);if(!v)return;
+  const auj=isoJour(new Date()),pose=deFr(d.datePose),m=document.createElement('div');m.className='modal';m.id='faModal';
+  m.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="tfa" style="max-width:560px"><h1 id="tfa" style="margin:0">Facture du devis ${esc(v.numero)}</h1>
+   <p class="mut" style="margin:4px 0 14px">${esc((d.prenom+' '+d.nom).trim())} · ${esc(d.ville)} ${esc(d.cp)}</p>
+   ${kpisFacture({type:'facture'},v)}
+   <div style="margin-top:14px">${champ('faTr','Travaux terminés le',pose&&pose<=auj?pose:auj,'date',`max="${auj}"`)}</div>
+   <div class="alerte" id="faAv" style="display:none"></div>
+   <p class="mut">La facture prend le numéro suivant et la date d'aujourd'hui. Une fois faite, elle ne se modifie plus : si elle est fausse, tu l'annules par un avoir et tu la refais.</p>
+   <div class="erreur" id="faEr" role="alert"></div>
+   <div class="ligne"><button class="go gros" id="faOk">Faire la facture</button><button class="sec" id="faAn">Annuler</button></div></div>`;
+  document.body.appendChild(m);$('#faAn').onclick=()=>m.remove();
+  const avert=()=>{const s=deFr(v.dateEngagement),t=$('#faTr').value,a=$('#faAv'),montrer=!!(s&&t&&t<s);a.style.display=montrer?'':'none';a.textContent=montrer?`Attention : dans le CRM, ce devis est noté signé le ${v.dateEngagement}. Pour un dossier CEE, la signature doit venir avant les travaux.`:''};
+  $('#faTr').onchange=avert;avert();
+  $('#faOk').onclick=async()=>{$('#faEr').textContent='';$('#faOk').disabled=true;
+    try{const f=await api('creerFacture',S.token,v.id,{dateTravaux:$('#faTr').value});m.remove();if($('#dvModal'))$('#dvModal').remove();const fiche=!!$('.panneau');toast('Facture '+f.numero+' faite ✓');await recharger();if(fiche)ouvrir(d.id);modalFacture(S.data.dossiers.find(x=>x.id===d.id)||d,f.id)}
+    catch(e){if($('#faEr')){$('#faEr').textContent=e.message;$('#faOk').disabled=false}else toast(e.message)}}}
+function modalFacture(d,id){const f=(S.data.factures||[]).find(x=>x.id===id);if(!f)return;
+  const G=S.data.reglages.facture,avoir=f.type==='avoir',auj=isoJour(new Date()),vieux=$('#faModal');if(vieux)vieux.remove();
+  const info=avoir?'Raison : '+esc(f.motif):f.etat==='Payée'?'Payée le '+esc(f.payeLe)+' · '+esc(String(f.payeMode||'').toLowerCase()):f.etat==='Annulée'?'Annulée par l\'avoir '+esc(f.annuleePar)+'.':f.enRetard?'En retard : elle devait être payée avant le '+esc(f.echeance)+'.':f.echeance===f.date?'À payer à réception.':'À payer avant le '+esc(f.echeance)+'.';
+  const m=document.createElement('div');m.className='modal';m.id='faModal';
+  m.innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="tfa" style="max-width:620px"><div class="ligne entre"><h1 id="tfa" style="margin:0">${avoir?'Avoir':'Facture'} ${esc(f.numero)}</h1>${pillFacture(f)}</div>
+   <p class="mut" style="margin:4px 0 14px">${esc((d.prenom+' '+d.nom).trim())} · devis ${esc(f.devisNumero)} · ${avoir?'annule la facture '+esc(f.avoirDe):'travaux terminés le '+esc(f.dateTravaux)}</p>
+   ${kpisFacture(f,f)}
+   <p id="faInfo" style="margin:12px 0 0;font-weight:600">${info}</p>
+   <div class="ligne" style="margin-top:12px"><button class="sec" id="faVoir">Voir ${avoir?'l\'avoir':'la facture'}</button><button class="sec" id="faPdf">Télécharger le PDF</button><button class="sec" id="faFe">Fermer</button></div>
+   ${!avoir&&f.etat==='À payer'?`<details class="sec" id="faPay" style="margin-top:14px" open><summary>✅ Le client a payé</summary><div><div class="grille g2" style="gap:0 14px">${champ('faPl','Payée le',auj,'date',`max="${auj}"`)}${sel('faPm','Moyen de paiement','',G?G.modes:[])}</div><button class="go" id="faPayOk" style="margin-top:8px">Noter la facture payée</button></div></details>
+    <details class="sec" id="faAnn"><summary>↩️ Facture fausse : l'annuler par un avoir</summary><div><p class="mut" style="margin-top:0">La facture reste dans le dossier, marquée « Annulée », et un avoir du même montant est créé. Ensuite tu refais la facture depuis le devis.</p><label for="faMo">Pourquoi tu l'annules</label><input id="faMo" maxlength="300" placeholder="ex : erreur sur la date de fin des travaux"><button class="sec" id="faAnnOk" style="margin-top:10px">Annuler la facture et créer l'avoir</button></div></details>`:''}
+   ${f.etat==='Payée'?`<p style="margin:12px 0 0"><button class="lien" id="faDep">Retirer le paiement (noté par erreur)</button></p>`:''}
+   <div class="erreur" id="faEr" role="alert"></div></div>`;
+  document.body.appendChild(m);$('#faFe').onclick=()=>m.remove();
+  const err=t=>{if($('#faEr'))$('#faEr').textContent=t;else if(t)toast(t)};
+  const apres=async(message,suite)=>{const fiche=!!$('.panneau');toast(message);await recharger();if(fiche)ouvrir(d.id);modalFacture(S.data.dossiers.find(x=>x.id===d.id)||d,suite||f.id)};
+  $('#faVoir').onclick=()=>voirFacture(f.id);
+  $('#faPdf').onclick=async()=>{toast('Préparation du PDF…');try{const r=await api('pdfFacture',S.token,f.id);const a=document.createElement('a');a.href=`data:${r.type};base64,${r.base64}`;a.download=r.nom;a.click()}catch(e){err('Le PDF n\'a pas pu être préparé. Utilise « Voir » puis « Imprimer ».')}};
+  if($('#faPayOk'))$('#faPayOk').onclick=async()=>{err('');try{await api('payerFacture',S.token,f.id,{payeLe:$('#faPl').value,mode:$('#faPm').value});await apres('Facture '+f.numero+' : payée ✓')}catch(e){err(e.message)}};
+  if($('#faAnnOk'))$('#faAnnOk').onclick=async()=>{err('');try{const r=await api('annulerFacture',S.token,f.id,$('#faMo').value);await apres('Facture annulée : avoir '+r.avoir.numero+' créé',r.avoir.id)}catch(e){err(e.message)}};
+  if($('#faDep'))$('#faDep').onclick=async()=>{err('');try{await api('payerFacture',S.token,f.id,{payee:false});await apres('Paiement retiré')}catch(e){err(e.message)}}}
+async function voirFacture(id){let r;try{r=await api('documentFacture',S.token,id)}catch(e){return toast(e.message)}
+  const nom=(r.type==='avoir'?'Avoir ':'Facture ')+r.numero,m=document.createElement('div');m.className='modal apercu';m.innerHTML=`<div role="dialog" aria-modal="true" aria-label="${esc(nom)}" style="max-width:880px;padding:0"><div class="ligne entre noprint" style="padding:14px 18px;border-bottom:1px solid var(--trait)"><b>${esc(nom)}</b><div class="ligne"><button class="go" id="apI">Imprimer ou enregistrer en PDF</button><button class="sec" id="apF">Fermer</button></div></div><div id="apDoc"></div></div>`;
+  document.body.appendChild(m);$('#apDoc').innerHTML=r.html;$('#apF').onclick=()=>m.remove();$('#apI').onclick=()=>window.print();m.onclick=e=>{if(e.target===m)m.remove()}}
+function vueFactures(){const F=(S.data.factures||[]).slice().reverse(),D={};S.data.dossiers.forEach(d=>D[d.id]=d);
+  const du=F.filter(f=>f.type==='facture'&&f.etat==='À payer'),retard=du.filter(f=>f.enRetard),mois=isoJour(new Date()).slice(0,7),payees=F.filter(f=>f.etat==='Payée'&&deFr(f.payeLe).slice(0,7)===mois),somme=L=>L.reduce((s,f)=>s+Number(f.resteAPayer||0),0);
+  $('#m').innerHTML=tete('Factures','Une facture se fait depuis un devis signé, dans la fiche du client.')+`<div class="grille g3" style="gap:12px;margin-bottom:16px">
+    <div class="kpi"><div class="num" id="fkDu" style="white-space:nowrap">${eurc(somme(du))}</div><div class="l">à encaisser · ${du.length} facture${du.length>1?'s':''}</div></div>
+    <div class="kpi"><div class="num" id="fkRe" style="white-space:nowrap${retard.length?';color:var(--rouge)':''}">${eurc(somme(retard))}</div><div class="l">en retard · ${retard.length} facture${retard.length>1?'s':''}</div></div>
+    <div class="kpi"><div class="num" id="fkPa" style="white-space:nowrap;color:#2f7a22">${eurc(somme(payees))}</div><div class="l">encaissé ce mois-ci</div></div></div>
+   <div class="carte">${F.length?`<div style="overflow-x:auto"><table id="faListe" style="min-width:680px"><thead><tr><th>Numéro</th><th>Client</th><th>État</th><th>Total TTC</th><th>Prime CEE</th><th>Reste à payer</th><th></th></tr></thead><tbody>${F.map(f=>{const d=D[f.dossierId];return ligneFacture(f,d?(d.prenom+' '+d.nom).trim():'—')}).join('')}</tbody></table></div>`:'<p class="mut" id="faVide">Aucune facture pour l\'instant. Ouvre la fiche d\'un client dont le devis est signé : le bouton « Faire la facture » y est.</p>'}</div>`;
+  brancherTete();$$('#faListe [data-fa]').forEach(b=>b.onclick=()=>{const f=S.data.factures.find(x=>x.id===b.dataset.fa),d=f&&D[f.dossierId];if(d)modalFacture(d,f.id);else toast('Dossier introuvable.')})}
 /* ---------- Note de dimensionnement de la pompe à chaleur : le serveur calcule, l'écran pose les questions et montre le résultat ---------- */
 const lignePac=v=>{const L=v.lignes||[];return L.find(l=>l.operation==='BAR-TH-171')||L.find(l=>/^BAR-TH-1(72|79)$/.test(l.operation||'')||(l.fiche&&(l.fiche.perf||l.fiche.etas35||l.fiche.etas55||l.fiche.puissanceKw)))||null};
 const aUnePac=v=>!!lignePac(v);
@@ -1241,6 +1304,9 @@ function vueReglages(){const G=S.data.reglages;
     <div class="ligne"><button class="sec petit" data-vs="${k}">Choisir une image</button><input type="file" id="vsf_${k}" accept="image/png,image/jpeg" hidden>${G.devis.visuels[k]?`<button class="lien" data-vsx="${k}">Retirer</button>`:''}</div></div>`).join('')}</div>
    <div class="erreur" id="vsEr" role="alert"></div>
    <label for="r_devisTamponActif">Tampon signé sur les devis</label><div class="ligne" style="flex-wrap:nowrap"><select id="r_devisTamponActif" style="flex:1"><option value="oui" ${G.devis.visuels.tamponActif?'selected':''}>Oui</option><option value="non" ${G.devis.visuels.tamponActif?'':'selected'}>Non</option></select><button data-k="devisTamponActif" data-txt="1">Enregistrer</button></div>`:''}</div></details>`);
+  if(G.facture)$('#m').insertAdjacentHTML('beforeend',`<details class="sec" id="regFacture"><summary>💶 Factures : numéro, délai de paiement, phrase de la prime</summary><div>
+   <p class="mut" style="margin-top:0">Les factures reprennent l'adresse, les mentions légales, le logo et les moyens de paiement des devis. Une facture déjà faite garde ce qui était écrit le jour où elle a été faite.</p>
+   ${[['facturePrefixe','Début du numéro des factures (les avoirs commencent toujours par AV)',1],['factureEcheanceJours','Délai de paiement, en jours (0 = à réception)',1],['factureTexteCee','Phrase de la prime CEE sous les totaux',2]].map(([k,l,n])=>`<label for="r_${k}">${l}</label><div class="ligne" style="align-items:flex-start;flex-wrap:nowrap">${n>1?`<textarea id="r_${k}" rows="${n}" style="flex:1">${esc(G.facture[k])}</textarea>`:`<input id="r_${k}" value="${esc(G.facture[k])}" style="flex:1">`}<button data-k="${k}" data-txt="1">Enregistrer</button></div>`).join('')}</div></details>`);
   if($('#regDevis'))$('#regDevis').addEventListener('toggle',e=>{S.regDevis=e.target.open});
   if($('#vs_logo'))brancherVisuels();
   brancherTete();
