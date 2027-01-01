@@ -174,6 +174,10 @@ details.sec>div{padding-bottom:16px}
 .coche.refusée{background:#fde4e2;color:var(--rouge)}
 .alerte{border-radius:14px;background:#fff6ea;border:2px solid #ffe1b8;padding:12px 14px;margin:10px 0;font-weight:600}
 .alerte.rouge{background:#fdeeed;border-color:#f6cbc7}
+.sg{min-height:100vh;background:#f3f5f9}.sgPage{max-width:880px;margin:0 auto;padding:16px 14px 40px}.sgTete{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;margin:4px 0 12px;font-size:18px}.sgTete span{color:var(--doux);font-size:15px}
+.sgDoc{background:#fff;border:1px solid var(--trait);border-radius:var(--r);overflow-x:auto;margin:12px 0 16px}.sgDoc .dv{min-width:640px}
+.sgCase{display:flex;gap:10px;align-items:flex-start;font-weight:600;margin:0 0 12px;cursor:pointer}.sgCase input{width:22px;height:22px;flex:none;margin:1px 0 0}
+@media print{body>#app.sg{display:block!important;background:#fff}.sg .noprint{display:none!important}.sgPage{max-width:none;padding:0}.sgDoc{border:0;margin:0;overflow:visible}}
 .apercu>div{background:#fff}@media print{body>*:not(.apercu){display:none!important}.apercu{position:static;display:block;background:#fff;padding:0}.apercu>div{max-width:none!important;max-height:none;overflow:visible;border-radius:0}.apercu .noprint{display:none!important}}
 .blocage{background:#fdeeed;color:var(--rouge);padding:10px 12px;border-radius:12px;font-weight:600}
 table{width:100%;border-collapse:collapse}
@@ -305,12 +309,39 @@ const etapesActives=()=>S.data.reglages.etapes.filter(e=>!/perdu|refus/i.test(e)
 function avancement(d){const E=etapesActives(),i=E.indexOf(d.etape);return i<0?0:Math.round(i/(E.length-1)*100)}
 function piecesInfo(d){let P={};try{P=JSON.parse(d.pieces||'{}')}catch(e){}const G=S.data.reglages.pieces;const v=G.filter(p=>P[p.id]&&P[p.id].statut==='validée').length;return {v,t:G.length,P}}
 
+/* ---------- Page du client : lire et signer son devis, avec le lien reçu par mail. Rien du CRM n'est chargé ici, seulement ce devis. ---------- */
+async function ecranSignature(jeton){document.title='Votre devis';
+  const page=c=>{$('#app').className='sg';$('#app').innerHTML=`<div class="sgPage">${c}</div>`};
+  page('<p class="mut">Ouverture de votre devis…</p>');
+  let r;try{r=await api('infoSignature',jeton)}catch(e){page(`<div class="carte" id="sgKo"><h1>Ce lien ne marche pas</h1><p>${esc(e.message)}</p></div>`);return}
+  const montrer=()=>{const signe=r.etat==='signe';document.title='Devis n° '+r.numero+' – '+r.societe;
+    page(`<div class="sgTete noprint"><b>${esc(r.societe)}</b><span>Devis n° ${esc(r.numero)}</span></div>
+     ${signe?`<div class="alerte noprint" id="sgFait" style="border-color:#bfe3b4;background:#eef8ea">✅ Ce devis est signé (le ${esc(String(r.signeLe).replace(' ',' à '))}). Merci. Vous pouvez l'imprimer ou l'enregistrer.</div>`:`<p class="mut noprint" id="sgIntro">Lisez votre devis${r.cgv?' et les conditions générales de vente qui le suivent':''}, puis signez en bas de la page. Ce lien est personnel et marche jusqu'au ${esc(r.valable)}.</p>`}
+     <div class="sgDoc" id="sgDoc"></div>
+     <div class="carte noprint" id="sgBas">${signe?`<button class="go gros" id="sgImp">Imprimer ou enregistrer en PDF</button>`:`<h2 style="margin-top:0">Signer ce devis</h2>
+       <label class="sgCase" for="sgOk"><input type="checkbox" id="sgOk"> <span>J'ai lu ce devis et je l'accepte : « Bon pour accord ».</span></label>
+       ${r.cgv?`<label class="sgCase" for="sgCgv"><input type="checkbox" id="sgCgv"> <span>J'ai lu et j'accepte les conditions générales de vente, écrites à la suite du devis.</span></label>`:''}
+       <label for="sgNom">Votre prénom et votre nom</label><input id="sgNom" autocomplete="name" maxlength="80">
+       <div id="sgE1"><button class="go gros" id="sgCode" style="margin-top:12px">Recevoir mon code par mail</button><p class="mut" style="margin-bottom:0">Pour signer, un code à 6 chiffres est envoyé à ${esc(r.mail)}.</p></div>
+       <div id="sgE2" style="display:none"><p id="sgEnvoye" style="font-weight:600"></p><label for="sgC">Votre code à 6 chiffres</label><input id="sgC" inputmode="numeric" autocomplete="one-time-code" maxlength="8" style="font-size:22px;letter-spacing:4px;max-width:220px">
+        <div class="ligne" style="margin-top:12px"><button class="go gros" id="sgSigner">Signer le devis</button><button class="lien" id="sgRe">Recevoir un autre code</button></div></div>
+       <div class="erreur" id="sgEr" role="alert"></div>`}</div>`);
+    $('#sgDoc').innerHTML=r.html;
+    if(signe){$('#sgImp').onclick=()=>window.print();return}
+    const err=t=>{$('#sgEr').textContent=t};
+    const demander=async b=>{err('');if(!$('#sgOk').checked)return err('Cochez la case « Bon pour accord » pour continuer.');if($('#sgCgv')&&!$('#sgCgv').checked)return err('Cochez la case des conditions générales de vente pour continuer.');if($('#sgNom').value.trim().length<3)return err('Écrivez votre prénom et votre nom.');
+      b.disabled=true;try{const c=await api('codeSignature',jeton);$('#sgE1').style.display='none';$('#sgE2').style.display='';$('#sgEnvoye').textContent=`Un code vient de partir à ${c.mail}. Il marche pendant ${c.minutes} minutes.`;$('#sgC').focus()}catch(e){err(e.message)}b.disabled=false};
+    $('#sgCode').onclick=e=>demander(e.currentTarget);$('#sgRe').onclick=e=>demander(e.currentTarget);
+    $('#sgSigner').onclick=async()=>{err('');$('#sgSigner').disabled=true;
+      try{r=await api('signerDevis',jeton,$('#sgC').value,$('#sgNom').value,$('#sgOk').checked,$('#sgCgv')?$('#sgCgv').checked:false);montrer();window.scrollTo(0,0)}catch(e){err(e.message);if($('#sgSigner'))$('#sgSigner').disabled=false}}};
+  montrer()}
 /* ---------- Démarrage, connexion, invitation ---------- */
 function parametres(){const p={};new URLSearchParams(location.search).forEach((v,k)=>p[k]=v);return Promise.resolve(p)}
 if(SOC_OK&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 async function demarrer(){
   await rafraichirFile();
   const p=await parametres();
+  if(p.signer){return ecranSignature(p.signer)}
   if(p.invite){return ecranInvitation(p.invite)}
   if(S.token){try{await recharger();return}catch(e){if(e.reseau&&cachePoseur()){appliquerFile(cachePoseur());S.horsLigne=true;dessiner();return}setToken(null)}}
   const e=await api('etatInstallation');
@@ -799,7 +830,7 @@ function modalAccord(a){const m=document.createElement('div');m.className='modal
 
 function blocDevis(d){const V=(S.data.devis||[]).filter(v=>v.dossierId===d.id);
   return `<details class="sec" id="dvBloc" ${V.length?'open':''}><summary>🧾 Devis ${V.length?`<span class="pill">${V.length}</span>`:'<span class="mut" style="font-weight:500">aucun pour l\'instant</span>'}</summary><div>
-   ${V.length?`<div style="overflow-x:auto"><table style="min-width:520px"><thead><tr><th>Numéro</th><th>État</th><th>Total TTC</th><th>Prime CEE</th><th>Reste à payer</th><th></th></tr></thead><tbody>${V.map(v=>`<tr><td><b>${esc(v.numero)}</b><br><span class="mut">${esc(v.date)}</span>${v.note?`<br><span class="mut dvNote">📐 ${esc(v.note.verdict)}${v.note.couverture!==''?' · '+frn(v.note.couverture)+' %':''}</span>`:''}</td><td>${pillDevis(v.etat)}</td><td>${eurc(v.totalTTC)}</td><td>${v.prime?eurc(v.prime):'—'}</td><td><b>${eurc(v.resteAPayer)}</b></td><td><button class="sec petit" data-dv="${esc(v.id)}">Ouvrir</button></td></tr>`).join('')}</tbody></table></div>`:''}
+   ${V.length?`<div style="overflow-x:auto"><table style="min-width:520px"><thead><tr><th>Numéro</th><th>État</th><th>Total TTC</th><th>Prime CEE</th><th>Reste à payer</th><th></th></tr></thead><tbody>${V.map(v=>`<tr><td><b>${esc(v.numero)}</b><br><span class="mut">${esc(v.date)}</span>${v.note?`<br><span class="mut dvNote">📐 ${esc(v.note.verdict)}${v.note.couverture!==''?' · '+frn(v.note.couverture)+' %':''}</span>`:''}</td><td>${pillDevis(v.etat)}${v.signature&&(v.signature.signeLe||v.etat==='Envoyé au client')?`<br><span class="mut dvSig">${v.signature.signeLe?'✍️ signé en ligne':'✉️ lien envoyé le '+esc(v.signature.envoyeLe)}</span>`:''}</td><td>${eurc(v.totalTTC)}</td><td>${v.prime?eurc(v.prime):'—'}</td><td><b>${eurc(v.resteAPayer)}</b></td><td><button class="sec petit" data-dv="${esc(v.id)}">Ouvrir</button></td></tr>`).join('')}</tbody></table></div>`:''}
    <button class="${V.length?'sec':'go gros'}" id="dvNew" style="margin-top:10px">＋ Nouveau devis</button></div></details>`}
 function brancherDevis(d){$('#dvNew').onclick=()=>modalDevis(d,null);$$('[data-dv]').forEach(b=>b.onclick=()=>modalDevis(d,b.dataset.dv))}
 async function modalDevis(d,id){let v=null;if(id){try{v=await api('lireDevis',S.token,id)}catch(e){return toast(e.message)}}
@@ -821,15 +852,16 @@ async function modalDevis(d,id){let v=null;if(id){try{v=await api('lireDevis',S.
        ${sel('dvAp','Émetteurs',cee?cee.application:'',[['basse','Plancher chauffant (basse température)'],['moyenne','Radiateurs (moyenne ou haute température)']])}${sel('dvCp','Remplace une chaudière au fioul, au gaz ou au charbon',cee?(cee.demande?'true':'false'):'',[['true','Oui'],['false','Non']])}</div></div></details>
       <div class="ligne" style="margin-top:14px"><button class="go gros" id="dvSv">${v?'Enregistrer et recalculer':'Calculer le devis'}</button><button class="sec" id="dvFe">Fermer</button></div>`
      :`<table><thead><tr><th>Détail</th><th>Qté</th><th>Total TTC</th></tr></thead><tbody>${L.map(l=>`<tr><td><b>${esc(l.reference)}</b></td><td>${frn(l.quantite)}</td><td>${eurc(l.totalTTC)}</td></tr>`).join('')}</tbody></table>
-      <p class="mut">${v&&factureDuDevis(v.id)?'Ce devis est facturé : il ne change plus. Pour le reprendre, annule d\'abord la facture par un avoir.':'Ce devis n\'est plus un brouillon : pour le modifier, remets-le en brouillon avec « Autre état… ».'}</p>`}
+      <p class="mut">${v&&v.signature&&v.signature.signeLe&&!factureDuDevis(v.id)?'Ce devis a été signé en ligne par le client : il ne change plus.':v&&factureDuDevis(v.id)?'Ce devis est facturé : il ne change plus. Pour le reprendre, annule d\'abord la facture par un avoir.':'Ce devis n\'est plus un brouillon : pour le modifier, remets-le en brouillon avec « Autre état… ».'}</p>`}
      <div class="erreur" id="dvEr" role="alert"></div>
      ${v?`<div class="grille g3" style="margin-top:16px;gap:10px"><div class="kpi"><div class="num" id="dvTtc" style="font-size:24px;white-space:nowrap">${eurc(v.totalTTC)}</div><div class="l">total TTC</div></div><div class="kpi"><div class="num" id="dvPrime" style="color:#2f7a22;font-size:24px;white-space:nowrap">${v.prime?'− '+eurc(v.prime):'—'}</div><div class="l">prime CEE${cee&&cee.kwhCumac?' · '+Number(cee.kwhCumac).toLocaleString('fr-FR')+' kWh cumac':''}</div></div><div class="kpi"><div class="num" id="dvReste" style="font-size:24px;white-space:nowrap">${eurc(v.resteAPayer)}</div><div class="l">reste à payer</div></div></div>
       ${cee&&cee.kwhCumac?`<p class="mut" id="dvDetail" style="margin:8px 0 0">Catégorie de revenus : ${esc((CAT_NOMS[c.categorie]||'').toLowerCase())} · zone ${esc(cee.zone)} · fiche ${Number(cee.fiche).toLocaleString('fr-FR')} kWh cumac${cee.coupDePouce?' · Coup de pouce × '+frn(cee.coef)+(cee.forfait?' + '+Number(cee.forfait).toLocaleString('fr-FR'):'')+(cee.plafonne?' (plafonné)':''):' · sans Coup de pouce'}${c.taux?' · '+frn(c.taux)+' € par MWh cumac':''}</p>`:''}
       ${v.alertes.map(a=>`<div class="alerte dvAl">${esc(a)}</div>`).join('')}
       ${v.bloquants.length?`<div class="alerte rouge" id="dvBl">Avant de l'envoyer, il manque : ${esc(v.bloquants.join(', '))}.</div>`:''}
-      <div class="suivante" ${factureDuDevis(v.id)?'style="display:none"':''}>${suite?`<button class="go gros" id="dvNext" data-e="${esc(suite)}">Passer à : ${esc(suite)} →</button>`:''}<label for="dvEt" class="hide">Autre état du devis</label><select id="dvEt" style="width:auto"><option value="">Autre état…</option>${S.data.reglages.devis.etats.filter(e=>e!==v.etat).map(e=>`<option>${esc(e)}</option>`).join('')}</select></div>
+      <div class="suivante" ${factureDuDevis(v.id)||(v.signature&&v.signature.signeLe)?'style="display:none"':''}>${suite?`<button class="go gros" id="dvNext" data-e="${esc(suite)}">Passer à : ${esc(suite)} →</button>`:''}<label for="dvEt" class="hide">Autre état du devis</label><select id="dvEt" style="width:auto"><option value="">Autre état…</option>${S.data.reglages.devis.etats.filter(e=>e!==v.etat).map(e=>`<option>${esc(e)}</option>`).join('')}</select></div>
       <div class="ligne" style="margin-top:12px"><button class="sec" id="dvVoir">Voir le devis</button><button class="sec" id="dvPdf">Télécharger le PDF</button>${brouillon?'':'<button class="sec" id="dvFe">Fermer</button>'}</div>
       ${S.data.reglages.facture&&v.etat==='Signé'?(fa=>`<div class="ligne" id="dvFa" style="margin-top:12px">${fa?`<span class="mut">Facturé : ${esc(fa.numero)} du ${esc(fa.date)}</span><button class="sec" id="dvFaO">Ouvrir la facture</button>`:`<button class="go gros" id="dvFaN">🧾 Faire la facture</button>`}</div>`)(factureDuDevis(v.id)):''}
+      ${S.data.reglages.signature?(sg=>sg&&sg.signeLe?`<div class="alerte" id="dvSg" style="border-color:#bfe3b4;background:#eef8ea">✅ Signé en ligne par ${esc(sg.signePar)}, le ${esc(sg.signeLe.replace(' ',' à '))}.</div>`:['Brouillon','Envoyé au client'].includes(v.etat)&&!v.bloquants.length?`<div class="ligne" id="dvSg" style="margin-top:12px"><button class="${sg?'sec':'go gros'}" id="dvEnv">✉️ ${sg?'Renvoyer le lien de signature':'Envoyer au client pour signature'}</button>${sg?`<span class="mut" id="dvSgInfo">Lien envoyé à ${esc(sg.envoyeA)} le ${esc(sg.envoyeLe)}, valable jusqu'au ${esc(sg.expire)}.</span>`:''}</div>`:'')(v.signature):''}
       ${S.data.reglages.note&&aUnePac(v)?`<details class="sec" id="ndBloc" style="margin-top:14px"><summary style="flex-wrap:wrap;row-gap:4px">📐 Note de dimensionnement <span id="ndPill"></span></summary><div id="ndCorps"><p class="mut">Chargement…</p></div></details>`:''}`:''}</div>`;
     brancher()};
   const lire=()=>({id:v?v.id:undefined,dossierId:d.id,accordId:$('#dvAc').value,notes:$('#dvNo').value,logement:$('#dvLo').value,surface:$('#dvSu').value,application:$('#dvAp').value,coupDePouce:$('#dvCp').value===''?undefined:$('#dvCp').value==='true',
@@ -844,6 +876,9 @@ async function modalDevis(d,id){let v=null;if(id){try{v=await api('lireDevis',S.
     const etat=async e=>{erreur('');try{await apres(await api('etatDevis',S.token,v.id,e),'Devis : '+e)}catch(er){erreur(er.message)}};
     if($('#dvNext'))$('#dvNext').onclick=()=>etat($('#dvNext').dataset.e);if($('#dvEt'))$('#dvEt').onchange=e=>{if(e.target.value)etat(e.target.value)};
     if($('#dvVoir'))$('#dvVoir').onclick=()=>voirDevis(v.id);
+    if($('#dvEnv'))$('#dvEnv').onclick=()=>{if(!d.email)return erreur('Ajoute d\'abord l\'adresse mail du client dans sa fiche.');
+      confirmer('Envoyer le devis au client ?',`Un mail part à ${d.email} avec un lien pour lire et signer le devis ${v.numero}. Une fois envoyé, le devis ne se modifie plus.${S.data.reglages.signature.cgv?' Tes conditions générales de vente sont jointes.':' Attention : tes conditions générales de vente ne sont pas dans les Réglages, le client ne les verra pas.'}`,async()=>{erreur('');
+        try{if(v.etat==='Brouillon'&&$('#dvSv'))await api('enregistrerDevis',S.token,lire());await apres(await api('envoyerDevis',S.token,v.id),'Devis envoyé à '+d.email+' ✓')}catch(e){erreur(e.message)}})};
     if($('#dvFaN'))$('#dvFaN').onclick=()=>modalNouvelleFacture(d,v.id);if($('#dvFaO'))$('#dvFaO').onclick=()=>{const fa=factureDuDevis(v.id);m.remove();if(fa)modalFacture(d,fa.id)};
     if($('#dvPdf'))$('#dvPdf').onclick=async()=>{toast('Préparation du PDF…');try{const r=await api('pdfDevis',S.token,v.id);const a=document.createElement('a');a.href=`data:${r.type};base64,${r.base64}`;a.download=r.nom;a.click()}catch(e){erreur('Le PDF n\'a pas pu être préparé. Utilise « Voir le devis » puis « Imprimer ».')}}};
   const brancherNote=()=>{if(!$('#ndBloc'))return;const b=$('#ndBloc'),charger=()=>{if(!b.dataset.vu){b.dataset.vu=1;blocNote(v,d)}};
@@ -1304,6 +1339,13 @@ function vueReglages(){const G=S.data.reglages;
     <div class="ligne"><button class="sec petit" data-vs="${k}">Choisir une image</button><input type="file" id="vsf_${k}" accept="image/png,image/jpeg" hidden>${G.devis.visuels[k]?`<button class="lien" data-vsx="${k}">Retirer</button>`:''}</div></div>`).join('')}</div>
    <div class="erreur" id="vsEr" role="alert"></div>
    <label for="r_devisTamponActif">Tampon signé sur les devis</label><div class="ligne" style="flex-wrap:nowrap"><select id="r_devisTamponActif" style="flex:1"><option value="oui" ${G.devis.visuels.tamponActif?'selected':''}>Oui</option><option value="non" ${G.devis.visuels.tamponActif?'':'selected'}>Non</option></select><button data-k="devisTamponActif" data-txt="1">Enregistrer</button></div>`:''}</div></details>`);
+  if(G.signature)$('#m').insertAdjacentHTML('beforeend',`<details class="sec" id="regCgv"><summary>📄 Conditions générales de vente (signature du devis en ligne) <span class="pill ${G.signature.cgv?'p-vert':''}" id="cgvEtat">${G.signature.cgv?'enregistrées':'aucune'}</span></summary><div>
+   <p class="mut" style="margin-top:0">Colle ici le texte de tes conditions générales de vente. Le client les lit à la suite de son devis et doit cocher qu'il les accepte avant de signer. Elles sont gardées avec chaque devis signé. Si tu les changes, les devis déjà envoyés sont à renvoyer.</p>
+   <label for="cgvTexte">Texte des conditions générales de vente</label><textarea id="cgvTexte" rows="12" maxlength="60000" placeholder="Chargement…" disabled></textarea>
+   <div class="ligne" style="margin-top:10px"><button id="cgvOk" disabled>Enregistrer</button><span class="mut" id="cgvInfo"></span></div><div class="erreur" id="cgvEr" role="alert"></div></div></details>`);
+  if($('#regCgv'))$('#regCgv').addEventListener('toggle',async e=>{if(!e.target.open||$('#cgvTexte').dataset.lu)return;
+    try{const r=await api('lireCgv',S.token);$('#cgvTexte').value=r.texte;$('#cgvTexte').dataset.lu='1';$('#cgvTexte').disabled=false;$('#cgvTexte').placeholder='Article 1 – …';$('#cgvOk').disabled=false;$('#cgvInfo').textContent=r.longueur?r.longueur+' caractères enregistrés':'Aucune pour l\'instant : la page de signature ne les demande pas.'}catch(er){$('#cgvEr').textContent=er.message}});
+  if($('#cgvOk'))$('#cgvOk').onclick=async()=>{$('#cgvEr').textContent='';try{const r=await api('enregistrerCgv',S.token,$('#cgvTexte').value);toast(r.longueur?'Conditions générales de vente enregistrées ✓':'Conditions générales de vente retirées');await recharger()}catch(er){$('#cgvEr').textContent=er.message}};
   if(G.facture)$('#m').insertAdjacentHTML('beforeend',`<details class="sec" id="regFacture"><summary>💶 Factures : numéro, délai de paiement, phrase de la prime</summary><div>
    <p class="mut" style="margin-top:0">Les factures reprennent l'adresse, les mentions légales, le logo et les moyens de paiement des devis. Une facture déjà faite garde ce qui était écrit le jour où elle a été faite.</p>
    ${[['facturePrefixe','Début du numéro des factures (les avoirs commencent toujours par AV)',1],['factureEcheanceJours','Délai de paiement, en jours (0 = à réception)',1],['factureTexteCee','Phrase de la prime CEE sous les totaux',2]].map(([k,l,n])=>`<label for="r_${k}">${l}</label><div class="ligne" style="align-items:flex-start;flex-wrap:nowrap">${n>1?`<textarea id="r_${k}" rows="${n}" style="flex:1">${esc(G.facture[k])}</textarea>`:`<input id="r_${k}" value="${esc(G.facture[k])}" style="flex:1">`}<button data-k="${k}" data-txt="1">Enregistrer</button></div>`).join('')}</div></details>`);
